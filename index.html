@@ -2591,7 +2591,7 @@ function update(dt){
 
   if(enemies.some(e=>e.kind==='giant')) giantY = Math.min(10, giantY + 60*dt);
   floats.forEach(f=>{ f.t -= dt; f.y -= 22*dt; }); floats = floats.filter(f=>f.t>0);
-  recT -= dt; if(recT<=0){ recT = .1; recordFrame(); }
+  recT -= dt; if(recT<=0){ recT = REC_STEP; recordFrame(); }
   histT -= dt; if(histT<=0 && rewinds>0){ histT = .1; hist.push(takeHist()); if(hist.length>31) hist.shift(); }
   playTime += dt; if(mode!=='dodge' && mode!=='race' && mode!=='reverse'){ const cw = curWeapon(); wUse[cw] = (wUse[cw]||0) + dt; }
   // stage progress
@@ -3010,17 +3010,25 @@ function resume(){
 }
 const MODE_LABEL = {normal:['רגיל','normal'], bossrush:['בוסים','boss rush'], challenge:['אתגר','challenge'], duo:['שניים','two players'], story:['סיפור','story'], survival:['הישרדות','survival'], dodge:['התחמקות','dodge'], race:['מירוץ','race'], reverse:['בוס הפוך','reverse boss'], galaxy:['מפת הגלקסיה','galaxy map'], tower:['מגדל החלל','space tower'], wboss:['בוס עולמי','world boss'], train:['אימון','training'], gravity:['גרוויטציה','gravity'], sniper:['צלף','sniper'], defend:['הגנה','defend'], custom:['השלב שלי','my level']};
 const modeLabel = m => { const v = MODE_LABEL[m]; if(v) return L(v[0], v[1]); for(const k in MODE_LABEL) if(MODE_LABEL[k][0]===m) return L(m, MODE_LABEL[k][1]); return m; };
+// replay: 20 frames a second, 10 seconds; every object keeps an id so playback can glide between frames
+const REC_STEP = .05, REC_MAX = 200;
+const rid = (()=>{ const m = new WeakMap(); let n = 0; return o=>{ let v = m.get(o); if(v===undefined){ v = ++n; m.set(o, v); } return v; }; })();
 function recordFrame(){
   rec.push({
-    p: players.map(q=>[q.x, q.y, !!q.p2]),
-    e: enemies.slice(0,40).map(e=>[e.x, e.y, e.key||null, e.c2||'#fff', e.kind||e.type, e.isBoss?1:0, e.hero?1:0, e.scale||1.05, e.alpha??1, e.r||20]),
-    r: rocks.slice(0,40).map(r=>[r.x, r.y, r.r]),
-    b: bullets.slice(0,80).map(b=>[b.x, b.y]),
-    eb: ebullets.slice(0,80).map(b=>[b.x, b.y, b.c, b.r||6]),
-    it: items.slice(0,20).map(i=>[i.x, i.y, ITEM_ICON[i.type]]),
+    p: players.map(q=>[q.x, q.y, !!q.p2, rid(q)]),
+    e: enemies.slice(0,40).map(e=>[e.x, e.y, e.key||null, e.c2||'#fff', e.kind||e.type, e.isBoss?1:0, e.hero?1:0, e.scale||1.05, e.alpha??1, e.r||20, rid(e)]),
+    r: rocks.slice(0,40).map(r=>[r.x, r.y, r.r, rid(r)]),
+    b: bullets.slice(0,80).map(b=>[b.x, b.y, rid(b)]),
+    eb: ebullets.slice(0,80).map(b=>[b.x, b.y, b.c, b.r||6, rid(b)]),
+    it: items.slice(0,20).map(i=>[i.x, i.y, ITEM_ICON[i.type], rid(i)]),
     s: score, w: worldIdx, lv: level
   });
-  if(rec.length > 100) rec.shift();
+  if(rec.length > REC_MAX) rec.shift();
+}
+function lerpList(a, b, k){
+  if(!b) return a;
+  const m = new Map(); for(const o of b) m.set(o[o.length-1], o);
+  return a.map(o=>{ const n = m.get(o[o.length-1]); if(!n) return o; const c = o.slice(); c[0] = o[0] + (n[0]-o[0])*k; c[1] = o[1] + (n[1]-o[1])*k; return c; });
 }
 function startReplay(){
   if(!rec.length) return;
@@ -3031,9 +3039,10 @@ function startReplay(){
 function endReplay(){ replay = null; $('replayBar').classList.add('hidden'); show('over'); }
 const BOSS_EMOJI = k => BOSSES[k] ? BOSSES[k].name.split(' ').pop() : '👾';
 function drawReplay(t, dt){
-  const R = replay; R.t += dt; if(R.t >= .1){ R.t = 0; R.i++; }
+  const R = replay; R.t += Math.min(dt, .1); while(R.t >= REC_STEP){ R.t -= REC_STEP; R.i++; }
   if(R.i >= R.frames.length){ endReplay(); return; }
-  const F = R.frames[R.i];
+  const F0 = R.frames[R.i], N = R.frames[R.i+1], k = R.t/REC_STEP;
+  const F = {s:F0.s, p:lerpList(F0.p, N&&N.p, k), e:lerpList(F0.e, N&&N.e, k), r:lerpList(F0.r, N&&N.r, k), b:lerpList(F0.b, N&&N.b, k), eb:lerpList(F0.eb, N&&N.eb, k), it:lerpList(F0.it, N&&N.it, k)};
   draw(t, dt);
   for(const [x,y,r] of F.r){ const gr = ctx.createRadialGradient(x-r*.3,y-r*.3,2,x,y,r); gr.addColorStop(0,'#b0a494'); gr.addColorStop(1,'#3a332c'); ctx.beginPath(); ctx.arc(x,y,r*.92,0,TAU); ctx.fillStyle=gr; ctx.fill(); }
   ctx.font='26px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
