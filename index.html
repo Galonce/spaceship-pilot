@@ -3509,13 +3509,22 @@ function drawWheel(){
   g.beginPath(); g.moveTo(-12,-R-14); g.lineTo(12,-R-14); g.lineTo(0,-R+12); g.closePath(); g.fillStyle='#fff'; g.strokeStyle='#1a0533'; g.lineWidth=2; g.fill(); g.stroke();
 }
 function renderWheel(){
-  const used = save.wheel === todayStr();
-  $('wheelNote').textContent = used ? L('כבר סובבת היום. חזור מחר! 🌙','You already spun today. Come back tomorrow! 🌙') : L('סובב פעם אחת ביום וקבל פרס!','Spin once a day and win a prize!');
+  const ks = save.king ? (save.kingSpins||0) : 0, used = save.wheel === todayStr() && ks <= 0;
+  const note = $('wheelNote');
+  if(used && save.king){
+    // King secret: tap the word "סובבת" to get 10 more spins, as many times as you want
+    note.innerHTML = L('כבר <span id="kingSpinWord" style="cursor:pointer;color:#ffd84a">סובבת</span> היום. חזור מחר! 🌙','You already <span id="kingSpinWord" style="cursor:pointer;color:#ffd84a">spun</span> today. Come back tomorrow! 🌙');
+    $('kingSpinWord').onclick = ()=>{ if(wheelSpinning) return; save.kingSpins = 10; persist(); unlockAudio(); [784,1047,1319].forEach((f,i)=>setTimeout(()=>beep(f,.12,'sine',.07),i*80)); showToast('👑', L('10 סיבובים למלך!','10 spins for the King!'), '🎡 × 10'); renderWheel(); };
+  }
+  else if(ks > 0) note.textContent = L('👑 נשארו למלך ' + ks + ' סיבובים','👑 The King has ' + ks + ' spins left');
+  else note.textContent = used ? L('כבר סובבת היום. חזור מחר! 🌙','You already spun today. Come back tomorrow! 🌙') : L('סובב פעם אחת ביום וקבל פרס!','Spin once a day and win a prize!');
   $('spinBtn').classList.toggle('hidden', used);
   drawWheel();
 }
 function spinWheel(){
-  if(wheelSpinning || save.wheel === todayStr()) return;
+  if(wheelSpinning) return;
+  if(save.king && (save.kingSpins||0) > 0 && save.wheel === todayStr()) save.kingSpins--;
+  else if(save.wheel === todayStr()) return;
   unlockAudio(); wheelSpinning = true; save.wheel = todayStr(); persist();
   $('spinBtn').classList.add('hidden');
   const n = WHEEL.length, pick = Math.floor(Math.random()*n);
