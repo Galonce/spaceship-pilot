@@ -3513,7 +3513,7 @@ function renderWheel(){
   const note = $('wheelNote');
   if(used && save.king){
     // King secret: tap the word "סובבת" to get 10 more spins, as many times as you want
-    note.innerHTML = L('כבר <span id="kingSpinWord" style="cursor:pointer;color:#ffd84a">סובבת</span> היום. חזור מחר! 🌙','You already <span id="kingSpinWord" style="cursor:pointer;color:#ffd84a">spun</span> today. Come back tomorrow! 🌙');
+    note.innerHTML = L('כבר <span id="kingSpinWord" style="cursor:pointer">סובבת</span> היום. חזור מחר! 🌙','You already <span id="kingSpinWord" style="cursor:pointer">spun</span> today. Come back tomorrow! 🌙');
     $('kingSpinWord').onclick = ()=>{ if(wheelSpinning) return; save.kingSpins = 10; persist(); unlockAudio(); [784,1047,1319].forEach((f,i)=>setTimeout(()=>beep(f,.12,'sine',.07),i*80)); showToast('👑', L('10 סיבובים למלך!','10 spins for the King!'), '🎡 × 10'); renderWheel(); };
   }
   else if(ks > 0) note.textContent = L('👑 נשארו למלך ' + ks + ' סיבובים','👑 The King has ' + ks + ' spins left');
