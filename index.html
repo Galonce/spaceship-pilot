@@ -600,7 +600,20 @@ const playerName = () => (save.name || '').trim() || L('טייס','Pilot');
 const secretUnlocked = () => MEDALS.every(m => save.medals[m.id]);
 
 $('name').value = save.name;
-$('name').addEventListener('input', e => { save.name = e.target.value; persist(); });
+$('name').addEventListener('input', e => { save.name = e.target.value; persist(); secretCode(); });
+// secret code: name 622015 → a million coins and everything unlocked (once per profile)
+function secretCode(){
+  if((save.name||'').trim() !== '622015' || save.code622) return;
+  save.code622 = 1; save.coins += 1000000;
+  const add = (arr, ids) => ids.forEach(id => { if(!arr.includes(id)) arr.push(id); });
+  add(save.owned, SHIPS.map((x,i)=>i)); add(save.weapons, WEAPONS.map(x=>x.id)); add(save.colors, COLORS.map(x=>x.id));
+  add(save.pets, PETS.map(x=>x.id)); add(save.parts, PARTS.map(x=>x.id)); add(save.trails, TRAILS.map(x=>x.id));
+  add(save.dances, DANCES.map(x=>x.id)); add(save.stickers, STICKERS.concat(['🐲']));
+  persist(); [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>beep(f,.15,'sine',.07),i*90));
+  showToast('🤫', L('קוד סודי!','Secret code!'), L('+1,000,000 🪙\n🔓 הכול פתוח!','+1,000,000 🪙\n🔓 Everything unlocked!'));
+  if(typeof refreshMenu==='function') try { refreshMenu(); } catch(e){}
+}
+setTimeout(secretCode, 500);
 
 // ================= TOASTS =================
 const toastQ = []; let toastBusy = false;
