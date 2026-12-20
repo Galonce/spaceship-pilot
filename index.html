@@ -594,42 +594,77 @@ for(const [k,v] of [['secrets',{}],['shipXP',{}],['towerBest',0],['wboss',{w:-1,
 if(!save.custom) save.custom = {fus:'spark', wing:'bolt', eng:2, accent:'#3dff7a', glass:'#5ee0ff'};
 if(save.engine===undefined) save.engine = true;
 if(!save.mig6){ save.owned = save.owned.map(i=>i===5?6:i); if(save.ship===5) save.ship=6; save.mig6 = 1; }
-function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e){} }
+function persist(){ if(typeof kingLeaving!=='undefined' && kingLeaving) return; if(save.king){ save.coins = 999999999; for(const k in save.mats) save.mats[k] = 999999999; } try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e){} }
 const upLvl = id => save.up[id] || 0;
 const playerName = () => (save.name || '').trim() || L('טייס','Pilot');
 const secretUnlocked = () => MEDALS.every(m => save.medals[m.id]);
 
 $('name').value = save.name;
-$('name').addEventListener('input', e => { save.name = e.target.value; persist(); secretCode(); secretCode2(); });
-// secret code: name 622015 → a million coins and everything unlocked (once per profile)
-function secretCode(){
-  if((save.name||'').trim() !== '622015' || save.code622) return;
-  save.code622 = 1; save.coins += 1000000;
+$('name').addEventListener('input', e => { save.name = e.target.value; persist(); kingMode(); });
+// ================= KING MODE (secret code 622015) =================
+const KING = 999999999, KING_KEY = SAVE_KEY + '_king';
+const fmtC = n => save.king ? '∞' : n;
+var kingLeaving = false; let nameAtFocus = save.name;
+$('name').addEventListener('focus', ()=>{ nameAtFocus = save.name; });
+function kingMode(){
+  if(save.king || (save.name||'').trim() !== '622015') return;
+  const back = JSON.parse(JSON.stringify(save)); const nm0 = (nameAtFocus||'').trim();
+  back.name = '622015'.startsWith(nm0) ? '' : nameAtFocus;
+  try { localStorage.setItem(KING_KEY, JSON.stringify(back)); } catch(e){}
+  save.king = 1; save.name = L('יאיר המלך','King Yair'); $('name').value = save.name;
   const add = (arr, ids) => ids.forEach(id => { if(!arr.includes(id)) arr.push(id); });
   add(save.owned, SHIPS.map((x,i)=>i)); add(save.weapons, WEAPONS.map(x=>x.id)); add(save.colors, COLORS.map(x=>x.id));
   add(save.pets, PETS.map(x=>x.id)); add(save.parts, PARTS.map(x=>x.id)); add(save.trails, TRAILS.map(x=>x.id));
   add(save.dances, DANCES.map(x=>x.id)); add(save.stickers, STICKERS.concat(['🐲']));
-  persist(); [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>beep(f,.15,'sine',.07),i*90));
-  showToast('🤫', L('קוד סודי!','Secret code!'), L('+1,000,000 🪙\n🔓 הכול פתוח!','+1,000,000 🪙\n🔓 Everything unlocked!'));
-  if(typeof refreshMenu==='function') try { refreshMenu(); } catch(e){}
-}
-// part 2: medals, titles, built parts, materials, album, cards, secrets, galaxy (also for profiles that used the code before)
-function secretCode2(){
-  if((save.name||'').trim() !== '622015' || save.code622b) return;
-  save.code622b = 1;
+  add(save.titles, TITLES.map(T=>T.id));
+  UPS.forEach(u => save.up[u.id] = u.max);
+  WEAPONS.forEach(w => save.wlv[w.id] = 5);
+  SKILLS.forEach(sk => save.skills[sk.id] = 3);
+  PETS.forEach(x => save.petXP[x.id] = PET_LV[PET_LV.length-1]);
+  SHIPS.forEach((x,i) => save.shipXP[i] = Math.max(save.shipXP[i]||0, 1000));
+  save.league = LEAGUES.length-1; save.trophies = Math.max(save.trophies, LEAGUES[LEAGUES.length-1].at);
   MEDALS.forEach(m => save.medals[m.id] = true);
-  TITLES.forEach(T => { if(!save.titles.includes(T.id)) save.titles.push(T.id); });
   RECIPES.forEach(r => save.crafted[r.id] = 1);
-  Object.keys(MATS).forEach(k => save.mats[k] = Math.max(save.mats[k]||0, 999));
   ALBUM.forEach(a => save.album[a.k] = 1);
   CARD_SETS.forEach(cs => { cs.ks.forEach(k => { if(!save.cards[k]) save.cards[k] = 1; }); save.cardSets[cs.id] = 1; });
   SECRETS.forEach(x => save.secrets[x.id] = 1);
   save.galaxy.open = GALAXY.length;
-  persist();
-  showToast('🏅', L('הכול נפתח!','Everything unlocked!'), L('🏅 כל המדליות והתארים\n🔨 כל החלקים נבנו\n📖 האלבום והקלפים מלאים','🏅 All medals and titles\n🔨 All parts built\n📖 Album and cards complete'));
-  if(typeof refreshMenu==='function') try { refreshMenu(); } catch(e){}
+  Object.keys(MATS).forEach(k => save.mats[k] = KING);
+  persist(); kingParty(); refreshMenu();
 }
-setTimeout(()=>{ secretCode(); secretCode2(); }, 500);
+function kingExit(){
+  kingLeaving = true;
+  try { const b = localStorage.getItem(KING_KEY); if(b) localStorage.setItem(SAVE_KEY, b); else { save.king = 0; save.name = ''; localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } localStorage.removeItem(KING_KEY); } catch(e){}
+  location.reload();
+}
+function kingParty(){
+  try { unlockAudio(); } catch(e){}
+  try { const t = ac.currentTime; noise(t, 1.2, .35, 80); noise(t+.05, .5, .2, 2000); } catch(e){}
+  [392,523,659,784,1047,1319,1568].forEach((f,i)=>setTimeout(()=>beep(f,.22,'square',.06),300+i*110));
+  setTimeout(()=>{ beep(1047,.6,'sine',.08); beep(1319,.6,'sine',.06); beep(1568,.6,'sine',.05); }, 1150);
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(110,60,0,.97),rgba(5,0,25,.98));cursor:pointer';
+  const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+  const tx = document.createElement('div');
+  tx.style.cssText = 'position:relative;text-align:center;font:900 clamp(30px,8vw,64px) Rubik,sans-serif;color:#ffd84a;text-shadow:0 0 20px #ff9a1a,0 4px 0 #a05a00;transform:scale(0);transition:transform .5s cubic-bezier(.2,1.6,.4,1);padding:20px';
+  tx.innerHTML = '👑<br>' + L('ברוך הבא,<br>יאיר המלך!','Welcome,<br>King Yair!') + '<div style="font-size:.38em;color:#fff;margin-top:14px">' + L('הכול על מקסימום · ∞ מכל דבר','Everything maxed · ∞ of everything') + '</div>';
+  ov.append(cv, tx); document.body.append(ov);
+  setTimeout(()=>{ tx.style.transform = 'scale(1)'; }, 60);
+  const dpr = window.devicePixelRatio||1, w = innerWidth, h = innerHeight; cv.width = w*dpr; cv.height = h*dpr;
+  const g = cv.getContext('2d'); g.scale(dpr,dpr);
+  const cols = ['#ffd84a','#ff3050','#3dff7a','#5ee0ff','#c06bff','#ff9a1a','#fff'], ps = [];
+  const blast = (x,y,n)=>{ for(let i=0;i<n;i++){ const a = Math.random()*Math.PI*2, sp = 200+Math.random()*700; ps.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-250,r:4+Math.random()*6,c:cols[i%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*12,life:3+Math.random()*2}); } };
+  blast(w/2,h/2,260); setTimeout(()=>blast(w*.2,h*.35,120),500); setTimeout(()=>blast(w*.8,h*.35,120),800); setTimeout(()=>blast(w/2,h*.25,150),1200);
+  let last = performance.now(), alive = true;
+  const step = now=>{ if(!alive) return; const dt = Math.min(.05,(now-last)/1000); last = now; g.clearRect(0,0,w,h);
+    for(const p of ps){ p.vy += 600*dt; p.vx *= .99; p.x += p.vx*dt; p.y += p.vy*dt; p.rot += p.vr*dt; p.life -= dt; if(p.life<=0) continue;
+      g.save(); g.translate(p.x,p.y); g.rotate(p.rot); g.globalAlpha = Math.min(1,p.life); g.fillStyle = p.c; g.fillRect(-p.r,-p.r*.5,p.r*2,p.r); g.restore(); }
+    requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+  const close = ()=>{ if(!alive) return; alive = false; ov.remove(); };
+  ov.onclick = close; setTimeout(close, 5500);
+}
+setTimeout(kingMode, 500);
 
 // ================= TOASTS =================
 const toastQ = []; let toastBusy = false;
@@ -746,7 +781,9 @@ function checkMedals(){
 function refreshMenu(){
   ensureDaily();
   renderRank($('rankStart'));
-  $('coinsStart').textContent = '🪙 ' + save.coins;
+  $('coinsStart').textContent = '🪙 ' + fmtC(save.coins);
+  { let kb = $('kingExit'); if(!kb){ kb = document.createElement('button'); kb.id = 'kingExit'; kb.className = 'btn small'; kb.onclick = kingExit; $('coinsStart').after(kb); }
+    kb.textContent = L('🚪 יציאה ממצב המלך','🚪 Leave King mode'); kb.style.display = save.king ? '' : 'none'; }
   const t = save.best ? '🏆 ' + L('שיא: ','Best: ') + save.best : '';
   $('bestStart').textContent = t; $('bestOver').textContent = t;
   { const lg = LEAGUES[save.league], nx = LEAGUES[save.league+1]; $('leagueStart').textContent = lg.icon + ' ' + L('ליגת ' + lg.he, lg.en + ' league') + ' · 🏆 ' + save.trophies + (nx ? ' / ' + nx.at : ''); }
@@ -2228,7 +2265,7 @@ const STATION_ITEMS = [
 ];
 let miniTimer = 0, curStation = null;
 function renderStation(){
-  $('stationCoins').textContent = '🪙 ' + save.coins;
+  $('stationCoins').textContent = '🪙 ' + fmtC(save.coins);
   const list = $('stationList'); list.innerHTML = '';
   { const mi = merchantToday(), sold = mi.owned() || save.merchant===todayStr();
     const c = card(); c.style.borderColor = '#ffd84a'; const ic = document.createElement('div'); ic.className='icon'; ic.textContent = mi.icon;
@@ -3128,7 +3165,7 @@ function gameOver(){
   $('againBtn').textContent = canNext ? L('🔁 שחק שוב את הפרק','🔁 Replay chapter') : L('עוד פעם!','Play again!');
   storyWon = false;
   $('finalScore').textContent = '⭐ ' + score;
-  $('earned').textContent = '+' + earned + ' 🪙' + (mult>1 ? ' (x' + mult + '!)' : '') + L('   ·   יש לך ','   ·   You have ') + save.coins + ' 🪙';
+  $('earned').textContent = '+' + earned + ' 🪙' + (mult>1 ? ' (x' + mult + '!)' : '') + L('   ·   יש לך ','   ·   You have ') + fmtC(save.coins) + ' 🪙';
   if(coinsRun>0) runNotes.push(L('🪙 אספת ' + coinsRun + ' מטבעות','🪙 You collected ' + coinsRun + ' coins'));
   $('runNotes').textContent = runNotes.join('\n');
   refreshMenu();
@@ -3207,7 +3244,7 @@ function card(){ const c=document.createElement('div'); c.className='card'; retu
 function infoBox(title, desc){ const info=document.createElement('div'); info.className='info'; const b=document.createElement('b'); b.textContent=title; const sm=document.createElement('small'); sm.textContent=desc; info.append(b,sm); return [info, sm]; }
 function renderShop(){
   renderRank($('rankShop'));
-  $('shopCoins').textContent = '🪙 ' + save.coins;
+  $('shopCoins').textContent = '🪙 ' + fmtC(save.coins);
   document.querySelectorAll('#shopTabs .tab').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
   const list = $('shopList'); list.innerHTML = '';
   const buyFx = () => { beep(880,.1,'sine',.07,400); setTimeout(()=>beep(1320,.15,'sine',.07),90); };
@@ -3322,7 +3359,7 @@ function renderShop(){
     DANCES.filter(dn=>!dn.rare || save.dances.includes(dn.id)).forEach(dn=>row0(dn.icon, L(dn.he, dn.en), save.dances.includes(dn.id), save.dance===dn.id, dn.price, buy=>{ if(buy) save.dances.push(dn.id); save.dance = dn.id; }));
   } else if(tab==='lab'){
     const n = document.createElement('div'); n.className='note'; n.textContent = L('⛏️ אסטרואידים שמתפוצצים משאירים חומרים. בונים מהם שדרוגים מיוחדים!','⛏️ Destroyed asteroids drop materials. Build special upgrades with them!'); list.append(n);
-    const have = document.createElement('div'); have.style.cssText='font-weight:800;font-size:18px;text-align:center'; have.textContent = Object.keys(MATS).map(k=>MATS[k].icon + ' ' + (save.mats[k]||0)).join('    '); list.append(have);
+    const have = document.createElement('div'); have.style.cssText='font-weight:800;font-size:18px;text-align:center'; have.textContent = Object.keys(MATS).map(k=>MATS[k].icon + ' ' + (save.king ? '∞' : (save.mats[k]||0))).join('    '); list.append(have);
     RECIPES.forEach(rc=>{
       const done = crafted(rc.id), locked = rc.need && !crafted(rc.need), ok = !locked && Object.keys(rc.cost).every(k=>(save.mats[k]||0) >= rc.cost[k]);
       const c = card(); if(done) c.classList.add('sel'); const ic = document.createElement('div'); ic.className='icon'; ic.textContent = rc.icon;
@@ -3498,7 +3535,7 @@ function spinWheel(){
 let qtab = 'daily';
 function renderQuests(){
   ensureDaily();
-  $('questCoins').textContent = '🪙 ' + save.coins;
+  $('questCoins').textContent = '🪙 ' + fmtC(save.coins);
   document.querySelectorAll('#questTabs .tab').forEach(b=>b.classList.toggle('on', b.dataset.tab===qtab));
   const list = $('questList'); list.innerHTML = '';
   if(qtab==='daily'){
@@ -3752,7 +3789,7 @@ function renderProfiles(){
   rows.forEach((r,i)=>{
     const cur = r.id===PROF.cur, c = card(); c.classList.add('click'); if(cur) c.classList.add('sel');
     const ic = document.createElement('div'); ic.className='icon'; ic.textContent = i===0 ? '👑' : i===1 ? '🥈' : i===2 ? '🥉' : '🚀';
-    const [info] = infoBox((r.sv.name || L('טייס','Pilot')) + (cur ? L(' (משחק עכשיו)',' (playing now)') : ''), '🏆 ' + (r.sv.best||0) + '   ·   🪙 ' + (r.sv.coins||0));
+    const [info] = infoBox((r.sv.name || L('טייס','Pilot')) + (cur ? L(' (משחק עכשיו)',' (playing now)') : ''), '🏆 ' + (r.sv.best||0) + '   ·   🪙 ' + (r.sv.king ? '∞' : (r.sv.coins||0)));
     c.append(ic, info); if(!cur) c.onclick = ()=>switchProfile(r.id); list.append(c);
   });
   $('profName').placeholder = L('שם חדש...','New name...');
