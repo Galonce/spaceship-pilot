@@ -600,7 +600,7 @@ const playerName = () => (save.name || '').trim() || L('טייס','Pilot');
 const secretUnlocked = () => MEDALS.every(m => save.medals[m.id]);
 
 $('name').value = save.name;
-$('name').addEventListener('input', e => { save.name = e.target.value; persist(); secretCode(); });
+$('name').addEventListener('input', e => { save.name = e.target.value; persist(); secretCode(); secretCode2(); });
 // secret code: name 622015 → a million coins and everything unlocked (once per profile)
 function secretCode(){
   if((save.name||'').trim() !== '622015' || save.code622) return;
@@ -613,7 +613,23 @@ function secretCode(){
   showToast('🤫', L('קוד סודי!','Secret code!'), L('+1,000,000 🪙\n🔓 הכול פתוח!','+1,000,000 🪙\n🔓 Everything unlocked!'));
   if(typeof refreshMenu==='function') try { refreshMenu(); } catch(e){}
 }
-setTimeout(secretCode, 500);
+// part 2: medals, titles, built parts, materials, album, cards, secrets, galaxy (also for profiles that used the code before)
+function secretCode2(){
+  if((save.name||'').trim() !== '622015' || save.code622b) return;
+  save.code622b = 1;
+  MEDALS.forEach(m => save.medals[m.id] = true);
+  TITLES.forEach(T => { if(!save.titles.includes(T.id)) save.titles.push(T.id); });
+  RECIPES.forEach(r => save.crafted[r.id] = 1);
+  Object.keys(MATS).forEach(k => save.mats[k] = Math.max(save.mats[k]||0, 999));
+  ALBUM.forEach(a => save.album[a.k] = 1);
+  CARD_SETS.forEach(cs => { cs.ks.forEach(k => { if(!save.cards[k]) save.cards[k] = 1; }); save.cardSets[cs.id] = 1; });
+  SECRETS.forEach(x => save.secrets[x.id] = 1);
+  save.galaxy.open = GALAXY.length;
+  persist();
+  showToast('🏅', L('הכול נפתח!','Everything unlocked!'), L('🏅 כל המדליות והתארים\n🔨 כל החלקים נבנו\n📖 האלבום והקלפים מלאים','🏅 All medals and titles\n🔨 All parts built\n📖 Album and cards complete'));
+  if(typeof refreshMenu==='function') try { refreshMenu(); } catch(e){}
+}
+setTimeout(()=>{ secretCode(); secretCode2(); }, 500);
 
 // ================= TOASTS =================
 const toastQ = []; let toastBusy = false;
