@@ -97,7 +97,7 @@
 <div id="start" class="screen">
   <button class="btn small" id="musicBtn">🔊</button>
   <button class="btn small" id="langBtn">🌐 English</button>
-  <h1 data-en="Spaceship<br>Pilot 🚀">טייס<br>החלליות 🚀</h1>
+  <h1 data-en="<span class='kingS'>S</span>paceship<br>Pilot 🚀">טיי<span class="kingS">ס</span><br>החלליות 🚀</h1>
   <label class="small" for="name" data-en="What's the pilot's name?">איך קוראים לטייס?</label>
   <input id="name" maxlength="12" placeholder="הקלד שם..." autocomplete="off">
   <div class="note" id="titleShow"></div>
@@ -2271,6 +2271,14 @@ let miniTimer = 0, curStation = null;
 function renderStation(){
   $('stationCoins').textContent = '🪙 ' + fmtC(save.coins);
   const list = $('stationList'); list.innerHTML = '';
+  if(kingArcade){
+    const n = document.createElement('div'); n.className='note'; n.textContent = L('👑 בחר משחק. אפשר לשחק כמה פעמים שרוצים!','👑 Pick a game. Play as many times as you like!'); list.append(n);
+    const gm = document.createElement('div'); gm.className='row';
+    const b1 = document.createElement('button'); b1.className='btn small'; b1.textContent = L('🧠 משחק זיכרון','🧠 Memory game'); b1.onclick = memoryGame;
+    const b2 = document.createElement('button'); b2.className='btn small'; b2.textContent = L('🎯 ירי למטרות','🎯 Target practice'); b2.onclick = targetGame;
+    const b3 = document.createElement('button'); b3.className='btn small'; b3.textContent = L('⚡ מבחן תגובה','⚡ Reaction test'); b3.onclick = reactionGame;
+    gm.append(b1, b2, b3); list.append(gm); return;
+  }
   { const mi = merchantToday(), sold = mi.owned() || save.merchant===todayStr();
     const c = card(); c.style.borderColor = '#ffd84a'; const ic = document.createElement('div'); ic.className='icon'; ic.textContent = mi.icon;
     const [info] = infoBox('🛒 ' + L('הסוחר: ','Merchant: ') + L(mi.he, mi.en), L('רק היום!','Today only!'));
@@ -2340,7 +2348,17 @@ function reactionGame(){
   };
   list.append(info, pad); next();
 }
-function closeStation(){ clearInterval(miniTimer); $('station').classList.add('hidden'); paused = false; setGameButtons(true); hideModeButtons(); }
+// King secret: tap the "ס" of "טייס" on the home screen to open the mini-games
+let kingArcade = false, kingArcadeOrig = null;
+document.addEventListener('click', e=>{
+  if(!e.target.closest || !e.target.closest('.kingS') || !save.king || running) return;
+  unlockAudio(); kingArcade = true; beep(880,.1,'sine',.06,400);
+  const st = $('station'); if(!kingArcadeOrig) kingArcadeOrig = [st.querySelector('h2'), st.querySelector('p'), $('stationBack')].map(el=>[el, el.innerHTML]); st.querySelector('h2').textContent = L('👑 משחקי המלך','👑 King\'s games'); st.querySelector('p').textContent = '';
+  $('stationBack').textContent = L('🏠 חזרה למסך הבית','🏠 Back home');
+  $('start').classList.add('hidden'); st.classList.remove('hidden'); renderStation();
+});
+function closeStation(){ if(kingArcade){ clearInterval(miniTimer); kingArcade = false; const st = $('station'); st.classList.add('hidden'); if(kingArcadeOrig) for(const [el, h] of kingArcadeOrig) el.innerHTML = h; kingArcadeOrig = null; refreshMenu(); show('start'); return; }
+  clearInterval(miniTimer); $('station').classList.add('hidden'); paused = false; setGameButtons(true); hideModeButtons(); }
 
 // ================= UPDATE =================
 function update(dt){
