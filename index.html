@@ -594,7 +594,7 @@ for(const [k,v] of [['secrets',{}],['shipXP',{}],['towerBest',0],['wboss',{w:-1,
 if(!save.custom) save.custom = {fus:'spark', wing:'bolt', eng:2, accent:'#3dff7a', glass:'#5ee0ff'};
 if(save.engine===undefined) save.engine = true;
 if(!save.mig6){ save.owned = save.owned.map(i=>i===5?6:i); if(save.ship===5) save.ship=6; save.mig6 = 1; }
-function persist(){ if(typeof kingLeaving!=='undefined' && kingLeaving) return; if(save.king){ save.coins = 999999999; for(const k in save.mats) save.mats[k] = 999999999; } try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e){} }
+function persist(){ if(typeof kingLeaving!=='undefined' && kingLeaving) return; if(save.king){ save.coins = 999999999; for(const k in save.mats) save.mats[k] = 999999999; try { localStorage.setItem(SAVE_KEY + '_kingRecord', JSON.stringify({best:save.best||0, top:save.top||[]})); } catch(e){} } try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e){} }
 const upLvl = id => save.up[id] || 0;
 const playerName = () => (save.name || '').trim() || L('טייס','Pilot');
 const secretUnlocked = () => MEDALS.every(m => save.medals[m.id]);
@@ -602,7 +602,7 @@ const secretUnlocked = () => MEDALS.every(m => save.medals[m.id]);
 $('name').value = save.name;
 $('name').addEventListener('input', e => { save.name = e.target.value; persist(); kingMode(); });
 // ================= KING MODE (secret code 622015) =================
-const KING = 999999999, KING_KEY = SAVE_KEY + '_king';
+const KING = 999999999, KING_KEY = SAVE_KEY + '_king', KING_REC = SAVE_KEY + '_kingRecord';
 const fmtC = n => save.king ? '∞' : n;
 var kingLeaving = false; let nameAtFocus = save.name;
 $('name').addEventListener('focus', ()=>{ nameAtFocus = save.name; });
@@ -612,6 +612,7 @@ function kingMode(){
   back.name = '622015'.startsWith(nm0) ? '' : nameAtFocus;
   try { localStorage.setItem(KING_KEY, JSON.stringify(back)); } catch(e){}
   save.king = 1; save.name = L('יאיר המלך','King Yair'); $('name').value = save.name;
+  { let rec = null; try { rec = JSON.parse(localStorage.getItem(KING_REC)||'null'); } catch(e){} save.best = rec ? rec.best||0 : 0; save.top = rec && rec.top ? rec.top : []; }
   const add = (arr, ids) => ids.forEach(id => { if(!arr.includes(id)) arr.push(id); });
   add(save.owned, SHIPS.map((x,i)=>i)); add(save.weapons, WEAPONS.map(x=>x.id)); add(save.colors, COLORS.map(x=>x.id));
   add(save.pets, PETS.map(x=>x.id)); add(save.parts, PARTS.map(x=>x.id)); add(save.trails, TRAILS.map(x=>x.id));
@@ -633,6 +634,7 @@ function kingMode(){
   persist(); kingParty(); refreshMenu();
 }
 function kingExit(){
+  try { localStorage.setItem(KING_REC, JSON.stringify({best:save.best||0, top:save.top||[]})); } catch(e){}
   kingLeaving = true;
   try { const b = localStorage.getItem(KING_KEY); if(b) localStorage.setItem(SAVE_KEY, b); else { save.king = 0; save.name = ''; localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } localStorage.removeItem(KING_KEY); } catch(e){}
   location.reload();
