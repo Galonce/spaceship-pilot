@@ -591,10 +591,11 @@ const SAVE_KEY = profKey(PROF.cur);
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); if(s) save = Object.assign(save, s); } catch(e){}
 if(!PROF.cur){ try { const ob = +localStorage.getItem('yairBest'); if(ob > save.best) save.best = ob; } catch(e){} }
 for(const [k,v] of [['secrets',{}],['shipXP',{}],['towerBest',0],['wboss',{w:-1,hp:0,won:false}],['merchant',''],['narr',true],['mats',{iron:0,crystal:0,gold:0}],['crafted',{}],['skills',{}],['trails',[]],['dances',['spin']],['dance','spin'],['trophies',0],['league',0],['season',{m:'',xp:0,got:0}],['galaxy',{open:1,won:{}}],['wlv',{}],['cards',{}],['cardSets',{}],['custLevel',null],['weapons',['normal']],['stats',{}],['medals',{}],['top',[]],['pets',[]],['parts',[]],['album',{}],['petXP',{}],['stickers',[]],['titles',[]]]) if(!save[k]) save[k] = v;
+if(!save.bestLvMig){ save.bestLvMig = 1; save.bestLv = save.bestLv || 0; save.top = []; }
 if(!save.custom) save.custom = {fus:'spark', wing:'bolt', eng:2, accent:'#3dff7a', glass:'#5ee0ff'};
 if(save.engine===undefined) save.engine = true;
 if(!save.mig6){ save.owned = save.owned.map(i=>i===5?6:i); if(save.ship===5) save.ship=6; save.mig6 = 1; }
-function persist(){ if(typeof kingLeaving!=='undefined' && kingLeaving) return; if(save.king){ save.coins = 999999999; for(const k in save.mats) save.mats[k] = 999999999; try { localStorage.setItem(SAVE_KEY + '_kingRecord', JSON.stringify({best:save.best||0, top:save.top||[], resume:save.resume||null})); } catch(e){} } try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e){} }
+function persist(){ if(typeof kingLeaving!=='undefined' && kingLeaving) return; if(save.king){ save.coins = 999999999; for(const k in save.mats) save.mats[k] = 999999999; try { localStorage.setItem(SAVE_KEY + '_kingRecord', JSON.stringify({best:save.best||0, bestLv:save.bestLv||0, top:save.top||[], resume:save.resume||null})); } catch(e){} } try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e){} }
 const upLvl = id => save.up[id] || 0;
 const playerName = () => (save.name || '').trim() || L('טייס','Pilot');
 const secretUnlocked = () => MEDALS.every(m => save.medals[m.id]);
@@ -603,6 +604,7 @@ $('name').value = save.name;
 $('name').addEventListener('input', e => { save.name = e.target.value; persist(); kingMode(); });
 // ================= KING MODE (secret code 622015) =================
 const KING = 999999999, KING_KEY = SAVE_KEY + '_king', KING_REC = SAVE_KEY + '_kingRecord';
+const countsLv = () => !['train','wboss','race','custom'].includes(mode);
 const fmtC = n => save.king ? '∞' : n;
 var kingLeaving = false; let nameAtFocus = save.name;
 $('name').addEventListener('focus', ()=>{ nameAtFocus = save.name; });
@@ -612,7 +614,7 @@ function kingMode(){
   back.name = '622015'.startsWith(nm0) ? '' : nameAtFocus;
   try { localStorage.setItem(KING_KEY, JSON.stringify(back)); } catch(e){}
   save.king = 1; save.name = L('יאיר המלך','King Yair'); $('name').value = save.name;
-  { let rec = null; try { rec = JSON.parse(localStorage.getItem(KING_REC)||'null'); } catch(e){} save.best = rec ? rec.best||0 : 0; save.top = rec && rec.top ? rec.top : []; save.resume = rec && rec.resume ? rec.resume : null; }
+  { let rec = null; try { rec = JSON.parse(localStorage.getItem(KING_REC)||'null'); } catch(e){} save.best = rec ? rec.best||0 : 0; save.bestLv = rec ? rec.bestLv||0 : 0; save.top = rec && rec.top ? rec.top : []; save.resume = rec && rec.resume ? rec.resume : null; }
   const add = (arr, ids) => ids.forEach(id => { if(!arr.includes(id)) arr.push(id); });
   add(save.owned, SHIPS.map((x,i)=>i)); add(save.weapons, WEAPONS.map(x=>x.id)); add(save.colors, COLORS.map(x=>x.id));
   add(save.pets, PETS.map(x=>x.id)); add(save.parts, PARTS.map(x=>x.id)); add(save.trails, TRAILS.map(x=>x.id));
@@ -634,7 +636,7 @@ function kingMode(){
   persist(); kingParty(); refreshMenu();
 }
 function kingExit(){
-  try { localStorage.setItem(KING_REC, JSON.stringify({best:save.best||0, top:save.top||[], resume:save.resume||null})); } catch(e){}
+  try { localStorage.setItem(KING_REC, JSON.stringify({best:save.best||0, bestLv:save.bestLv||0, top:save.top||[], resume:save.resume||null})); } catch(e){}
   kingLeaving = true;
   try { const b = localStorage.getItem(KING_KEY); if(b) localStorage.setItem(SAVE_KEY, b); else { save.king = 0; save.name = ''; localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } localStorage.removeItem(KING_KEY); } catch(e){}
   location.reload();
@@ -786,7 +788,7 @@ function refreshMenu(){
   $('coinsStart').textContent = '🪙 ' + fmtC(save.coins);
   { let kb = $('kingExit'); if(!kb){ kb = document.createElement('button'); kb.id = 'kingExit'; kb.className = 'btn small'; kb.onclick = kingExit; $('coinsStart').after(kb); }
     kb.textContent = L('🚪 יציאה ממצב המלך','🚪 Leave King mode'); kb.style.display = save.king ? '' : 'none'; }
-  const t = save.best ? '🏆 ' + L('שיא: ','Best: ') + save.best : '';
+  const t = save.bestLv ? '🏆 ' + L('שיא: שלב ','Best: stage ') + save.bestLv : '';
   $('bestStart').textContent = t; $('bestOver').textContent = t;
   { const lg = LEAGUES[save.league], nx = LEAGUES[save.league+1]; $('leagueStart').textContent = lg.icon + ' ' + L('ליגת ' + lg.he, lg.en + ' league') + ' · 🏆 ' + save.trophies + (nx ? ' / ' + nx.at : ''); }
   const doneN = save.daily.ids.filter(id=>save.daily.done[id]).length;
@@ -1425,7 +1427,7 @@ let trainAcc = 0;
 function addScore(p){
   if(mode==='train'){ trainAcc += p * .1; const w = Math.floor(trainAcc); trainAcc -= w; score += w; return; }
   score += Math.round(p * comboMult());
-  if(!bestAnnounced && save.best>0 && score>save.best){ bestAnnounced=true; narr('שיא חדש!','New record!'); showMsg(L('🏆 שיא חדש!','🏆 New record!')); [660,880,1320].forEach((f,i)=>setTimeout(()=>beep(f,.15,'square',.05),i*90)); }
+  if(false){ bestAnnounced=true; narr('שיא חדש!','New record!'); showMsg(L('🏆 שיא חדש!','🏆 New record!')); [660,880,1320].forEach((f,i)=>setTimeout(()=>beep(f,.15,'square',.05),i*90)); }
 }
 function addKill(){
   runKills++; if(mode==='tower' && floorGoal && floorGoal.type==='kill') floorKills++;
@@ -2668,6 +2670,7 @@ function update(dt){
     const newLevel = levelStart+Math.floor(gameTime/25);
     if(newLevel>level){
       level=newLevel;
+      if(!bestAnnounced && countsLv() && save.bestLv>0 && level>save.bestLv){ bestAnnounced=true; narr('שיא חדש!','New record!'); showMsg(L('🏆 שיא חדש! שלב ','🏆 New record! Stage ') + level); [660,880,1320].forEach((f,i)=>setTimeout(()=>beep(f,.15,'square',.05),i*90)); }
       stat('reach', level, true);
       if(level>=4 && runShots===0 && mode==='normal') awardSecret('pacifist');
       if(mode==='galaxy' && planet && !planetWon && level >= planet.lvl+5) conquerPlanet();
@@ -3155,9 +3158,10 @@ function gameOver(){
   save.stats.time = st('time') + Math.round(playTime); for(const k in wUse) save.stats['w_'+k] = st('w_'+k) + Math.round(wUse[k]); playTime = 0; wUse = {};
   stat('coinsEarned', earned + coinsRun);
   save.coins += earned;
-  const newBest = mode!=='train' && score > save.best;
-  if(newBest) save.best = score;
-  if(score>0 && mode!=='train'){ save.top.push({n: mode==='duo' ? playerName()+' + '+L('שחקן 2','Player 2') : playerName(), s:score, m:mode, d:todayStr()}); save.top.sort((a,b)=>b.s-a.s); save.top = save.top.slice(0,10); }
+  if(mode!=='train' && score > save.best) save.best = score;
+  const newBest = countsLv() && level > (save.bestLv||0);
+  if(newBest) save.bestLv = level;
+  if(countsLv()){ save.top.push({n: mode==='duo' ? playerName()+' + '+L('שחקן 2','Player 2') : playerName(), s:score, lv:level, m:mode, d:todayStr()}); save.top.sort((a,b)=>(b.lv-a.lv)||(b.s-a.s)); save.top = save.top.slice(0,10); }
   persist();
   $('overTitle').textContent = mode==='story' ? (storyWon ? L('🎉 הפרק הושלם!','🎉 Chapter complete!') : L('נסה שוב, ','Try again, ') + playerName() + '!') : L('כל הכבוד, ','Well done, ') + playerName() + '!';
   const canNext = mode==='story' && storyWon && storyCh < STORY.length-1;
@@ -3171,8 +3175,8 @@ function gameOver(){
   if(coinsRun>0) runNotes.push(L('🪙 אספת ' + coinsRun + ' מטבעות','🪙 You collected ' + coinsRun + ' coins'));
   $('runNotes').textContent = runNotes.join('\n');
   refreshMenu();
-  $('replayBtn').classList.toggle('hidden', !(newBest && score>0 && rec.length>10));
-  if(newBest && score>0) $('bestOver').textContent = L('🏆 שיא חדש!!','🏆 New record!!');
+  $('replayBtn').classList.toggle('hidden', !(newBest && rec.length>10));
+  if(newBest) $('bestOver').textContent = L('🏆 שיא חדש!! הגעת לשלב ','🏆 New record!! You reached stage ') + level;
   $('hud').classList.add('hidden');
   clearTimeout(overTimer); overTimer = setTimeout(()=>show('over'), 700);
 }
@@ -3632,7 +3636,7 @@ function renderQuests(){
       const n = document.createElement('span'); n.className='n'; n.textContent = medal[i] || (i+1);
       const who = document.createElement('span'); who.className='who'; who.textContent = r.n + ' ';
       const sm = document.createElement('small'); sm.textContent = '(' + modeLabel(r.m) + ')'; who.append(sm);
-      const sc = document.createElement('span'); sc.className='sc'; sc.textContent = '⭐ ' + r.s;
+      const sc = document.createElement('span'); sc.className='sc'; sc.textContent = L('שלב ','Stage ') + r.lv;
       row.append(n, who, sc); list.append(row);
     });
   }
@@ -3786,12 +3790,12 @@ function profSave(id){ if(id===PROF.cur) return save; try { return JSON.parse(lo
 function switchProfile(id){ persist(); PROF.cur = id; try { localStorage.setItem('yairProfiles', JSON.stringify(PROF)); } catch(e){} location.reload(); }
 function renderProfiles(){
   const list = $('profList'); list.innerHTML = '';
-  const rows = PROF.list.map(p=>({id:p.id, sv:profSave(p.id)})).sort((a,b)=>(b.sv.best||0)-(a.sv.best||0));
+  const rows = PROF.list.map(p=>({id:p.id, sv:profSave(p.id)})).sort((a,b)=>(b.sv.bestLv||0)-(a.sv.bestLv||0));
   const n = document.createElement('div'); n.className='note'; n.textContent = L('👑 טבלת האלופים של המשפחה. לחץ על שחקן כדי לשחק בתור הוא','👑 The family champions table. Tap a player to play as them'); list.append(n);
   rows.forEach((r,i)=>{
     const cur = r.id===PROF.cur, c = card(); c.classList.add('click'); if(cur) c.classList.add('sel');
     const ic = document.createElement('div'); ic.className='icon'; ic.textContent = i===0 ? '👑' : i===1 ? '🥈' : i===2 ? '🥉' : '🚀';
-    const [info] = infoBox((r.sv.name || L('טייס','Pilot')) + (cur ? L(' (משחק עכשיו)',' (playing now)') : ''), '🏆 ' + (r.sv.best||0) + '   ·   🪙 ' + (r.sv.king ? '∞' : (r.sv.coins||0)));
+    const [info] = infoBox((r.sv.name || L('טייס','Pilot')) + (cur ? L(' (משחק עכשיו)',' (playing now)') : ''), '🏆 ' + L('שלב ','Stage ') + (r.sv.bestLv||0) + '   ·   🪙 ' + (r.sv.king ? '∞' : (r.sv.coins||0)));
     c.append(ic, info); if(!cur) c.onclick = ()=>switchProfile(r.id); list.append(c);
   });
   $('profName').placeholder = L('שם חדש...','New name...');
