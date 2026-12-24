@@ -602,7 +602,10 @@ if(!save.bestLvMig){ save.bestLvMig = 1; save.bestLv = save.bestLv || 0; save.to
 if(!save.custom) save.custom = {fus:'spark', wing:'bolt', eng:2, accent:'#3dff7a', glass:'#5ee0ff'};
 if(save.engine===undefined) save.engine = true;
 if(!save.mig6){ save.owned = save.owned.map(i=>i===5?6:i); if(save.ship===5) save.ship=6; save.mig6 = 1; }
-function persist(){ if(typeof kingLeaving!=='undefined' && kingLeaving) return; if(save.king){ save.coins = 999999999; for(const k in save.mats) save.mats[k] = 999999999; try { localStorage.setItem(SAVE_KEY + '_kingRecord', JSON.stringify({best:save.best||0, bestLv:save.bestLv||0, top:save.top||[], resume:save.resume||null})); } catch(e){} } try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e){} }
+// what the King keeps for his next visit, after leaving King mode: his records and everything he picked
+const KING_PICKS = ['ship','weapon','weapon2','color','pet','pet2','trail','dance','sticker','title','custom','castleWon'];
+function kingRecord(){ const pk = {}; for(const k of KING_PICKS) pk[k] = save[k] ?? null; return {best:save.best||0, bestLv:save.bestLv||0, top:save.top||[], resume:save.resume||null, picks:pk}; }
+function persist(){ if(typeof kingLeaving!=='undefined' && kingLeaving) return; if(save.king){ save.coins = 999999999; for(const k in save.mats) save.mats[k] = 999999999; try { localStorage.setItem(SAVE_KEY + '_kingRecord', JSON.stringify(kingRecord())); } catch(e){} } try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e){} }
 const upLvl = id => save.up[id] || 0;
 const playerName = () => (save.name || '').trim() || L('טייס','Pilot');
 const secretUnlocked = () => MEDALS.every(m => save.medals[m.id]);
@@ -624,7 +627,8 @@ function kingMode(){
   back.name = '622015'.startsWith(nm0) ? '' : nameAtFocus;
   try { localStorage.setItem(KING_KEY, JSON.stringify(back)); } catch(e){}
   save.king = 1; save.name = L('יאיר המלך','King Yair'); $('name').value = save.name;
-  { let rec = null; try { rec = JSON.parse(localStorage.getItem(KING_REC)||'null'); } catch(e){} save.best = rec ? rec.best||0 : 0; save.bestLv = rec ? rec.bestLv||0 : 0; save.top = rec && rec.top ? rec.top : []; save.resume = rec && rec.resume ? rec.resume : null; }
+  { let rec = null; try { rec = JSON.parse(localStorage.getItem(KING_REC)||'null'); } catch(e){} save.best = rec ? rec.best||0 : 0; save.bestLv = rec ? rec.bestLv||0 : 0; save.top = rec && rec.top ? rec.top : []; save.resume = rec && rec.resume ? rec.resume : null;
+    if(rec && rec.picks){ for(const k of KING_PICKS) if(k in rec.picks) save[k] = rec.picks[k]; if(save.castleWon && !save.stickers.includes('🏰')) save.stickers.push('🏰'); buildCustom(); } }
   const add = (arr, ids) => ids.forEach(id => { if(!arr.includes(id)) arr.push(id); });
   add(save.owned, SHIPS.map((x,i)=>i)); add(save.weapons, WEAPONS.map(x=>x.id)); add(save.colors, COLORS.map(x=>x.id));
   add(save.pets, PETS.map(x=>x.id)); add(save.parts, PARTS.map(x=>x.id)); add(save.trails, TRAILS.map(x=>x.id));
@@ -646,7 +650,7 @@ function kingMode(){
   persist(); kingParty(); refreshMenu();
 }
 function kingExit(){
-  try { localStorage.setItem(KING_REC, JSON.stringify({best:save.best||0, bestLv:save.bestLv||0, top:save.top||[], resume:save.resume||null})); } catch(e){}
+  try { localStorage.setItem(KING_REC, JSON.stringify(kingRecord())); } catch(e){}
   kingLeaving = true;
   try { const b = localStorage.getItem(KING_KEY); if(b) localStorage.setItem(SAVE_KEY, b); else { save.king = 0; save.name = ''; localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } localStorage.removeItem(KING_KEY); } catch(e){}
   location.reload();
