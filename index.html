@@ -36,6 +36,12 @@
   .gbtn { position:fixed; bottom:16px; width:56px; height:56px; border-radius:50%; border:2px solid rgba(255,255,255,.5); background:rgba(20,8,50,.6); color:#fff; font-size:22px; font-weight:800; font-family:inherit; cursor:pointer; backdrop-filter:blur(4px); z-index:5; }
   .gbtn:active { transform:scale(.92); }
   #pauseBtn { left:14px; }
+  .bossBtns { position:fixed; bottom:240px; z-index:5; display:flex; flex-direction:column-reverse; gap:8px; pointer-events:none; }
+  #bossL { left:14px; } #bossR { right:14px; }
+  .bossBtn { position:relative; width:50px; height:50px; border-radius:50%; border:2px solid #ffd84a; background:rgba(90,10,50,.7); color:#fff; font-size:23px; font-family:inherit; padding:0; pointer-events:auto; touch-action:none; cursor:pointer; -webkit-touch-callout:none; }
+  .bossBtn.cd { opacity:.4; } .bossBtn.held { transform:scale(.9); background:rgba(255,80,120,.8); }
+  .bossBtn b { position:absolute; top:-6px; right:-4px; font-size:11px; background:#1a0533; border-radius:8px; padding:0 5px; }
+  @media (max-height:620px){ .bossBtns { bottom:226px; gap:4px; } .bossBtn { width:40px; height:40px; font-size:19px; } }
   #fireBtn { right:14px; bottom:16px; width:82px; height:82px; font-size:34px; background:radial-gradient(circle at 40% 35%, #9ff7ff, #0a7fc0); border-color:#fff; box-shadow:0 0 22px rgba(94,224,255,.7); touch-action:none; -webkit-user-select:none; user-select:none; }
   #parryBtn { left:14px; bottom:208px; width:50px; height:50px; font-size:22px; background:radial-gradient(circle at 40% 35%, #c8fff0, #10a080); border-color:#fff; }
   #parryBtn.cd { filter:grayscale(1); opacity:.5; }
@@ -241,6 +247,7 @@
 <div id="replayBar" class="hidden" style="position:fixed;bottom:24px;left:0;right:0;text-align:center;z-index:6"><button class="btn small" id="replaySkip" data-en="⏭️ Skip">⏭️ דלג</button></div>
 
 <div id="toast"><div class="t1" id="toastT1">🎖️</div><div class="t2" id="toastT2"></div><div class="t3" id="toastT3"></div></div>
+<div id="bossL" class="bossBtns hidden"></div><div id="bossR" class="bossBtns hidden"></div>
 <button id="pauseBtn" class="gbtn hidden" aria-label="עצירה">❚❚</button>
 <button id="fireBtn" class="gbtn hidden" aria-label="ירי">🔫</button>
 <button id="parryBtn" class="gbtn hidden" aria-label="מגן מחזיר">🛡️</button>
@@ -1802,6 +1809,7 @@ function fireWeapon(p, w, n, wd){
 }
 function moveBullet(b, dt){
   if(b.life!==undefined){ b.life -= dt; if(b.life<=0) b.dead = true; }
+  if(b.bnc>0 && ((b.x<8 && b.vx<0) || (b.x>W-8 && b.vx>0))){ b.vx *= -1; b.bnc--; }
   if(b.w==='wave'){ b.t += dt; b.y += b.vy*dt; b.x = b.bx + Math.sin(b.t*13 + b.ph)*24; return; }
   if(b.w==='homing'){
     b.t += dt;
@@ -2465,7 +2473,7 @@ function update(dt){
   // drones (follow player 1)
   drones.forEach(d=>{ const tx = p1.x + d.side*46, ty = p1.y + 10; d.x += (tx-d.x)*Math.min(1,dt*8); d.y += (ty-d.y)*Math.min(1,dt*8); });
   droneT -= dt;
-  if(drones.length && droneT<=0){ droneT = .34; drones.forEach(d=>bullets.push({x:d.x, y:d.y-14, vx:0, vy:-720, dmg:dmg*.4, small:true})); }
+  if(drones.length && droneT<=0 && (!bossRun() || wantFire)){ droneT = .34; drones.forEach(d=>bullets.push({x:d.x, y:d.y-14, vx:0, vy:-720, dmg:dmg*.4, small:true})); }
   // pets
   for(const pet of [pet1Ref(), pet2]){ if(!pet || pet.stolen) continue;
     if(pet.big>0){ updateBigPet(pet, dt, dmg); continue; }
@@ -2937,6 +2945,7 @@ function draw(t, dt){
       ctx.fillStyle=lg; ctx.shadowColor='#ff5ec8'; ctx.shadowBlur=30; ctx.fillRect(p.x-w, 0, w*2, bot); ctx.shadowBlur=0;
       ctx.beginPath(); ctx.arc(p.x, bot, 12+Math.sin(t*30)*3, 0, TAU); ctx.fillStyle='#fff'; ctx.fill();
     }
+    if(bossRun() && kingBoss) drawBossBeams(ctx);
     for(const m of missiles){
       ctx.save(); ctx.translate(m.x,m.y); ctx.rotate(Math.atan2(m.vy,m.vx));
       ctx.fillStyle='#ffb050'; ctx.beginPath(); ctx.moveTo(-8,-2.5); ctx.lineTo(-15-Math.random()*5,0); ctx.lineTo(-8,2.5); ctx.fill();
@@ -3087,7 +3096,7 @@ function loop(t){
 // ================= SCREENS =================
 const SCREENS = ['start','modes','shop','quests','over','jukebox','settings','wheel','editor','login','profiles','builder','galaxyScr','garage','kingTime'];
 function show(id){ SCREENS.forEach(s=>$(s).classList.toggle('hidden', s!==id)); $('hud').classList.add('hidden'); }
-function setGameButtons(on){ $('fireBtn').classList.toggle('hidden', !on || ['duo','dodge','race','reverse'].includes(mode)); fireHeld=false; ['pauseBtn','bombBtn','abilBtn','dashBtn','rewindBtn'].forEach(id=>$(id).classList.toggle('hidden', !on)); $('rewindBtn').classList.toggle('cd', rewinds<=0); $('parryBtn').classList.toggle('hidden', !on || ['dodge','race','reverse'].includes(mode)); $('swapBtn').classList.toggle('hidden', !on || (mode!=='train' && (!save.weapon2 || save.weapon2===save.weapon)) || mode==='dodge'); updSwap(); }
+function setGameButtons(on){ $('fireBtn').classList.toggle('hidden', !on || (['duo','dodge','race','reverse'].includes(mode) && !bossRun())); fireHeld=false; showBossBtns(on && bossRun()); ['pauseBtn','bombBtn','abilBtn','dashBtn','rewindBtn'].forEach(id=>$(id).classList.toggle('hidden', !on)); $('rewindBtn').classList.toggle('cd', rewinds<=0); $('parryBtn').classList.toggle('hidden', !on || ['dodge','race','reverse'].includes(mode)); $('swapBtn').classList.toggle('hidden', !on || (mode!=='train' && (!save.weapon2 || save.weapon2===save.weapon)) || mode==='dodge'); updSwap(); }
 
 function start(m, snap){
   if(m) mode = m;
@@ -3924,7 +3933,7 @@ function kingReset(){
   chickenT = 0; kingPath = []; kingBoss = null; castle = null;
   if(!kingRun) return;
   if(kingRun.type==='time'){ worldIdx = Math.floor((level-1)/5) % WORLDS.length; bossCount = Math.floor((level-1)/5); miniCount = Math.floor((level+1)/5); msgQ.shift(); msgQ.unshift({text:L('🚀 מכונת הזמן: שלב ','🚀 Time machine: stage ') + level, t:2}); }
-  if(kingRun.type==='boss') kingBoss = {type:'boss', kind:kingRun.kind, isBoss:true, gen:0, t:0, flash:0, fire:1, alpha:1, joined:4, trail:[], segs:[], hp:1, max:1, bc:BOSSES[kingRun.kind].bc, x:W/2, y:H-130};
+  if(kingRun.type==='boss') kingBoss = {type:'boss', kind:kingRun.kind, isBoss:true, gen:0, t:0, flash:0, fire:1, alpha:1, joined:4, cd:{}, seqs:[], beams:[], trail:[], segs:[], hp:1, max:1, bc:BOSSES[kingRun.kind].bc, x:W/2, y:H-130};
   if(kingRun.type==='castle'){ worldIdx = 5; castle = {phase:0, t:0, spawn:1, y:-230, gate:0, killed:false}; }
 }
 
@@ -4076,27 +4085,65 @@ function drawChicken(g, e, t){
 { let k0 = null, at = 0;
   $('questList').addEventListener('click', e=>{ const c = e.target.closest('[data-boss]'); if(!c || !save.king) return; const k = c.dataset.boss, now = performance.now();
     if(k===k0 && now-at < 450){ k0 = null; kingStart({type:'boss', kind:k}, 'reverse'); } else { k0 = k; at = now; } }); }
+// You choose the shots: the blue button is the regular shot, and every kind of attack has its own button (keys 1-9).
+const BOSS_BTN = {fan:['🔱','מניפה','Fan'], aimed3:['🎯','יריה מכוונת','Aimed shot'], aimed1:['🎯','יריה מכוונת','Aimed shot'], orb:['🔮','כדור מתפוצץ','Exploding orb'], laser:['🔆','לייזר','Laser'], rain:['🌧️','גשם יריות','Bullet rain'], spiral:['🌀','ספירלה','Spiral'], wave:['🌊','גלים','Waves'], homing:['🧲','יריות עוקבות','Homing shots'], bounce:['🏀','יריות קופצות','Bouncing shots'], ring:['⭕','טבעת','Ring'], breath:['🔥','נשיפת אש','Fire breath'], claws:['🦀','לייזר צבתות','Claw lasers'], stare:['👁️','מבט לייזר','Laser stare'], rocks:['🪨','סלעים','Rocks'], copy:['🪞','יריות מראה','Mirror shots'], lava:['🌋','לבה','Lava']};
+const BOSS_BEAMS = {laser:[0], claws:[-60,60], stare:[-70,0,70]};
+const bossAtks = () => [...new Set(BOSS_ATTACKS[kingRun.kind])];
+let bossHeld = {}, bossBtnEls = {};
+function showBossBtns(on){
+  bossHeld = {}; bossBtnEls = {};
+  for(const id of ['bossL','bossR']){ $(id).innerHTML = ''; $(id).classList.toggle('hidden', !on); }
+  if(!on) return;
+  bossAtks().forEach((k,i)=>{
+    const D = BOSS_BTN[k], b = document.createElement('button'); b.className = 'bossBtn'; b.dataset.atk = k; b.textContent = D[0]; b.setAttribute('aria-label', L(D[1], D[2])); b.title = L(D[1], D[2]);
+    if(matchMedia('(pointer:fine)').matches){ const n = document.createElement('b'); n.textContent = i+1; b.append(n); }
+    const down = e=>{ e.preventDefault(); e.stopPropagation(); bossHeld[k] = true; b.classList.add('held'); }, up = e=>{ e.preventDefault(); bossHeld[k] = false; b.classList.remove('held'); };
+    b.addEventListener('pointerdown', down); ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev, up));
+    b.addEventListener('touchstart', e=>{ e.preventDefault(); e.stopPropagation(); }, {passive:false}); b.addEventListener('contextmenu', e=>e.preventDefault());
+    bossBtnEls[k] = b; $(i%2 ? 'bossL' : 'bossR').append(b);
+  });
+}
+addEventListener('blur', ()=>{ bossHeld = {}; for(const k in bossBtnEls) bossBtnEls[k].classList.remove('held'); });
 // Uses the real attacks of the boss: they are aimed at the nearest hero, then flipped so that they fly up.
 function updateKingBoss(dt, dmg){
   const p = P1(), kb = kingBoss; kb.x = p.x; kb.y = p.y; kb.t += dt; kb.flash = hurt>1.35 ? .1 : 0;
   kb.trail.unshift(p.x); if(kb.trail.length>60) kb.trail.pop();
   if(kb.kind==='dragon'){ kb.ang = Math.PI; kb.segs = []; for(let i=8;i>=1;i--) kb.segs.unshift({x:(kb.trail[Math.min(kb.trail.length-1,i*5)] ?? p.x) + Math.sin(kb.t*5-i*.7)*7, y:p.y+14+i*15, r:22-i*1.6}); }
-  const heroes = enemies.filter(e=>!e.dead && e.y>0); let tg = null, bd = 1e9; for(const e of heroes){ const d = Math.hypot(e.x-p.x,e.y-p.y); if(d<bd){ bd = d; tg = e; } }
+  let tg = null, bd = 1e9; for(const e of enemies) if(!e.dead && e.y>0){ const d = Math.hypot(e.x-p.x,e.y-p.y); if(d<bd){ bd = d; tg = e; } }
   const keep = {ebullets, bossLasers, rocks, players};
   ebullets = []; bossLasers = []; rocks = []; players = [{x:tg?tg.x:p.x, y:p.y + (tg ? Math.max(80,p.y-tg.y) : 300)}];
-  let eb, bl, rk;
-  try { if(!updateBossSeq(kb, dt)){ kb.fire -= dt*1.7; if(kb.fire<=0) bossAttack(kb); } }
-  finally { eb = ebullets; bl = bossLasers; rk = rocks; ({ebullets, bossLasers, rocks, players} = keep); }
-  const up = b => ({x:b.x, y:2*p.y-b.y, vx:b.vx*1.7, vy:-(b.vy||0)*1.7, dmg:dmg*1.1, c:b.c, bossShot:true});
+  let eb, rk;
+  try {
+    bossAtks().forEach((k,i)=>{
+      const was = kb.cd[k]>0; kb.cd[k] = Math.max(0, (kb.cd[k]||0)-dt);
+      if(!kb.cd[k] && (bossHeld[k] || keys[i+1])){
+        if(BOSS_BEAMS[k]){ for(const dx of BOSS_BEAMS[k]) kb.beams.push({dx, t:.7}); kb.cd[k] = 1.6; beep(300,.5,'sawtooth',.05,700); }
+        else { kb.seq = null; kb.cd[k] = ATTACKS[k](kb); if(kb.seq){ kb.cd[k] += kb.seq.left*kb.seq.every*.5; kb.seqs.push(kb.seq); kb.seq = null; } beep(220,.06,'square',.02,-100); }
+      }
+      if((kb.cd[k]>0)!==was && bossBtnEls[k]) bossBtnEls[k].classList.toggle('cd', kb.cd[k]>0);
+    });
+    kb.seqs = kb.seqs.filter(q=>{ kb.seq = q; updateBossSeq(kb, dt); const more = !!kb.seq; kb.seq = null; return more; });
+  } finally { eb = ebullets; rk = rocks; ({ebullets, bossLasers, rocks, players} = keep); }
+  const up = b => ({x:b.x, y:2*p.y-b.y, vx:(b.vx||0)*1.7, vy:-(b.vy||0)*1.7, dmg:dmg*1.1, c:b.c, bossShot:true});
   for(const b of eb){ const q = up(b);
     if(b.kind==='homing') Object.assign(q, {w:'homing', t:0, bossShot:false});
     else if(b.kind==='orb') Object.assign(q, {w:'plasma', r:18, t:0, dmg:dmg*3, bossShot:false});
     else if(b.kind==='lava') Object.assign(q, {vx:b.vx*1.2, vy:-rnd(420,560), em:'🔥', r:14, dmg:dmg*2});
-    else if(b.kind==='bounce') q.r = 7;
+    else if(b.kind==='wave') Object.assign(q, {w:'wave', bx:b.x, t:0, ph:b.ph, vy:-420});
+    else if(b.kind==='bounce') Object.assign(q, {r:7, bnc:3, dmg:dmg*2});
     bullets.push(q); }
   for(const r of rk){ const q = up(r); bullets.push(Object.assign(q, {em:'🪨', r:r.r, dmg:dmg*3})); }
-  if(bl.length) laserT = Math.max(laserT, .3*bl.length + .35);
-  if(fireT<=0){ fireT = .42; for(let i=-2;i<=2;i++){ const a = -Math.PI/2+i*.17; bullets.push({x:p.x+i*8, y:p.y-40, vx:Math.cos(a)*620, vy:Math.sin(a)*620, dmg:dmg*1.1, c:kb.bc, bossShot:true}); } beep(160,.12,'sawtooth',.04,-60); }
+  for(const m of kb.beams){ m.t -= dt; const x = p.x+m.dx, hit = o => !o.dead && Math.abs(o.x-x) < o.r+10 && o.y < p.y;
+    for(const e of enemies) if(hit(e)) damageEnemy(e, 14*dmg*dt);
+    for(const r of rocks) if(hit(r)){ r.flash = .05; r.hp -= 14*dmg*dt; if(r.hp<=0) killRock(r); }
+    for(const b of ebullets) if(Math.abs(b.x-x)<12 && b.y<p.y) b.dead = true; }
+  kb.beams = kb.beams.filter(m=>m.t>0);
+  if(fireT<=0 && (fireHeld || keys[' '])){ fireT = .32; for(let i=-2;i<=2;i++){ const a = -Math.PI/2+i*.17; bullets.push({x:p.x+i*8, y:p.y-40, vx:Math.cos(a)*620, vy:Math.sin(a)*620, dmg:dmg*1.1, c:kb.bc, bossShot:true}); } beep(160,.12,'sawtooth',.04,-60); }
+}
+function drawBossBeams(g){
+  const p = P1();
+  for(const m of kingBoss.beams){ const x = p.x+m.dx, w = 16*Math.min(1,m.t*6) + Math.random()*3, bot = p.y-20;
+    g.fillStyle = kingBoss.bc; g.shadowColor = kingBoss.bc; g.shadowBlur = 26; g.globalAlpha = .6; g.fillRect(x-w,0,w*2,bot); g.globalAlpha = 1; g.fillStyle = '#fff'; g.fillRect(x-w*.4,0,w*.8,bot); g.shadowBlur = 0; }
 }
 function drawKingBoss(g, p, t){
   const kb = kingBoss, B = BOSSES[kb.kind], keep = players, tg = enemies.find(e=>!e.dead && e.y>0);
