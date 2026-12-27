@@ -22,5 +22,5 @@ https://galonce.github.io/spaceship-pilot/
 | P | עצירה · Pause |
 
 ## 🛠️ טכני · Technical
-- One self-contained `index.html`: canvas 2D, Web Audio music and sounds, no dependencies.
+- One `index.html`: canvas 2D, Web Audio music and sounds, no dependencies. `emoji.woff2` holds the pictures for devices without Apple emoji.
 - Progress is saved in the browser (localStorage), separately on each site and device.
