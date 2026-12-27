@@ -115,6 +115,7 @@ if(!/Mac|iPhone|iPad|iPod/.test((navigator.platform||'') + ' ' + navigator.userA
 <div id="start" class="screen">
   <button class="btn small" id="musicBtn">🔊</button>
   <button class="btn small" id="langBtn">🌐 English</button>
+  <button class="btn small" id="giftBtn" aria-label="קוד מתנה" style="position:absolute;top:14px;left:78px">🎁</button>
   <h1 data-en="<span class='kingS'>S</span>paceship<br>Pilot 🚀">טיי<span class="kingS">ס</span><br>החלליות 🚀</h1>
   <label class="small" for="name" data-en="What's the pilot's name?">איך קוראים לטייס?</label>
   <input id="name" maxlength="12" placeholder="הקלד שם..." autocomplete="off">
@@ -233,6 +234,17 @@ if(!/Mac|iPhone|iPad|iPod/.test((navigator.platform||'') + ' ' + navigator.userA
   <div class="note" data-en="Fly to a planet and survive 5 stages to conquer it!">טוס לכוכב ושרוד 5 שלבים כדי לכבוש אותו!</div>
   <div class="list" id="galaxyList"></div>
   <button class="btn" id="galaxyBack" data-en="Back">חזרה</button>
+</div>
+
+<div id="gift" class="screen hidden">
+  <div style="font-size:54px">🎁</div>
+  <h2 data-en="Gift code">קוד מתנה</h2>
+  <p id="giftNote" style="white-space:pre-line"></p>
+  <div id="giftAmts" class="tabs"></div>
+  <input id="giftIn" inputmode="numeric" autocomplete="off" maxlength="24" dir="ltr" style="font:800 21px Rubik,sans-serif;text-align:center;width:min(86vw,290px);padding:9px 14px;border-radius:16px;border:3px solid #5ee0ff;background:rgba(10,3,34,.8);color:#fff;outline:none;-webkit-user-select:text;user-select:text">
+  <button class="btn" id="giftOk"></button>
+  <div id="giftOut" class="hidden"><div id="giftCode" dir="ltr" style="font-weight:800;font-size:27px;color:#ffd84a;margin-bottom:12px;-webkit-user-select:text;user-select:text"></div><button class="btn alt" id="giftCopy"></button></div>
+  <button class="btn small" id="giftBack" data-en="Back">חזרה</button>
 </div>
 
 <div id="kingTime" class="screen listScreen hidden">
@@ -3106,7 +3118,7 @@ function loop(t){
 }
 
 // ================= SCREENS =================
-const SCREENS = ['start','modes','shop','quests','over','jukebox','settings','wheel','editor','login','profiles','builder','galaxyScr','garage','kingTime'];
+const SCREENS = ['start','modes','shop','quests','over','jukebox','settings','wheel','editor','login','profiles','builder','galaxyScr','garage','kingTime','gift'];
 function show(id){ SCREENS.forEach(s=>$(s).classList.toggle('hidden', s!==id)); $('hud').classList.add('hidden'); }
 function setGameButtons(on){ $('fireBtn').classList.toggle('hidden', !on || (['duo','dodge','race','reverse'].includes(mode) && !bossRun())); fireHeld=false; showBossBtns(on && bossRun()); ['pauseBtn','bombBtn','abilBtn','dashBtn','rewindBtn'].forEach(id=>$(id).classList.toggle('hidden', !on)); $('rewindBtn').classList.toggle('cd', rewinds<=0); $('parryBtn').classList.toggle('hidden', !on || ['dodge','race','reverse'].includes(mode)); $('swapBtn').classList.toggle('hidden', !on || (mode!=='train' && (!save.weapon2 || save.weapon2===save.weapon)) || mode==='dodge'); updSwap(); }
 
@@ -4226,6 +4238,56 @@ function drawGuard(g, e, t){
   g.save(); g.translate(-46,18+Math.sin(t*3)*3); g.beginPath(); g.moveTo(-24,-28); g.lineTo(24,-28); g.quadraticCurveTo(24,18,0,34); g.quadraticCurveTo(-24,18,-24,-28); g.fillStyle = f ? '#fff' : '#3a1580'; g.fill(); g.strokeStyle = '#ffd84a'; g.lineWidth = 4; g.stroke(); g.font = '24px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('👑',0,-4); g.textBaseline = 'alphabetic'; g.restore();
 }
 BOSS_DRAW.guard = drawGuard;
+
+// ================= GIFT CODES =================
+// The King picks an amount and gets a code for friends. There is no server, so the amount is inside the code:
+// 6215 + 2 random digits + the amount in hundreds + 3 check digits. Each player can use a code once.
+// The short code 6215 also works, and gives GIFT_SHORT coins.
+const GIFT_SHORT = 50000, GIFT_MAX = 10000000;
+const giftCheck = x => { let h = 7; for(const ch of 'yair' + x) h = (h*131 + ch.charCodeAt(0)) % 1000003; return String(h % 1000).padStart(3,'0'); };
+function makeGift(n){ const x = '6215' + String(Math.floor(Math.random()*100)).padStart(2,'0') + Math.round(n/100); return x + giftCheck(x); }
+const giftDigits = t => String(t||'').replace(/[\s-]/g,'');
+// how many coins the code is worth, or 0 if it isn't a gift code
+function giftValue(t){
+  const c = giftDigits(t); if(c==='6215') return GIFT_SHORT;
+  if(!/^6215\d{2}[1-9]\d{0,5}\d{3}$/.test(c) || giftCheck(c.slice(0,-3))!==c.slice(-3)) return 0;
+  const n = +c.slice(6,-3)*100; return n<=GIFT_MAX ? n : 0;
+}
+const giftNum = n => n.toLocaleString('en-US');
+function redeemGift(t){
+  const n = giftValue(t), c = giftDigits(t);
+  if(!n) return L('הקוד לא נכון. בדוק שוב את המספרים','That code is wrong. Check the numbers again');
+  if((save.gifts = save.gifts || {})[c]) return L('כבר השתמשת בקוד הזה','You already used this code');
+  save.gifts[c] = 1; save.coins += n; persist(); refreshMenu(); unlockAudio();
+  [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>beep(f,.15,'square',.05),i*90));
+  showToast('🎁', L('קיבלת מתנה!','You got a gift!'), '+' + giftNum(n) + ' 🪙');
+  return '';
+}
+function openGift(){
+  unlockAudio(); const king = !!save.king;
+  $('giftNote').textContent = king ? L('כמה מטבעות לתת לחבר?\nבחר סכום או כתוב מספר','How many coins for your friend?\nPick an amount or type a number') : L('קיבלת קוד מחבר? כתוב אותו כאן','Did a friend give you a code? Type it here');
+  $('giftIn').value = king ? '50000' : ''; $('giftIn').placeholder = king ? '' : '6215...';
+  $('giftOk').textContent = king ? L('צור קוד!','Make a code!') : L('קבל!','Collect!');
+  $('giftOut').classList.add('hidden');
+  const a = $('giftAmts'); a.innerHTML = '';
+  if(king) for(const n of [10000,50000,100000,500000,1000000]){ const b = document.createElement('button'); b.className = 'tab'; b.textContent = giftNum(n); b.onclick = ()=>{ $('giftIn').value = n; giftGo(); }; a.append(b); }
+  show('gift');
+}
+function giftGo(){
+  if(!save.king){ const err = redeemGift($('giftIn').value); if(err){ $('giftNote').textContent = err; beep(150,.2,'square',.05); } else { $('giftIn').blur(); show('start'); } return; }
+  const n = Math.round(+$('giftIn').value.replace(/[^\d]/g,'')/100)*100;
+  if(!(n>=100 && n<=GIFT_MAX)){ $('giftNote').textContent = L('אפשר לתת מ-100 עד ','You can give from 100 to ') + giftNum(GIFT_MAX) + L(' מטבעות',' coins'); $('giftOut').classList.add('hidden'); beep(150,.2,'square',.05); return; }
+  $('giftIn').value = n; $('giftIn').blur();
+  $('giftNote').textContent = L('הקוד הזה נותן ','This code gives ') + giftNum(n) + L(' מטבעות.\nהחבר לוחץ על 🎁 למעלה במסך הבית וכותב אותו',' coins.\nYour friend taps 🎁 at the top of the home screen and types it');
+  $('giftCode').textContent = makeGift(n).replace(/(\d{4})(?=\d)/g,'$1-'); $('giftCopy').textContent = L('📋 העתק','📋 Copy'); $('giftOut').classList.remove('hidden'); beep(880,.1,'sine',.06,400);
+}
+$('giftBtn').addEventListener('click', openGift);
+$('giftOk').addEventListener('click', giftGo);
+$('giftIn').addEventListener('keydown', e=>{ if(e.key==='Enter') giftGo(); });
+$('giftBack').addEventListener('click', backToMenu);
+$('giftCopy').addEventListener('click', async ()=>{ try { await navigator.clipboard.writeText($('giftCode').textContent); $('giftCopy').textContent = L('✅ הועתק!','✅ Copied!'); } catch(e){ $('giftCopy').textContent = L('לחיצה ארוכה על הקוד מעתיקה אותו','Press and hold the code to copy it'); } });
+// a gift code typed as the pilot's name works too, and the name goes back to what it was
+$('name').addEventListener('blur', ()=>{ if(save.king || !giftValue(save.name)) return; const code = save.name; save.name = giftValue(nameAtFocus) ? '' : nameAtFocus; $('name').value = save.name; persist(); const err = redeemGift(code); if(err) showToast('🎁', err, ''); });
 
 buildCustom();
 S = SHIPS[save.ship] || SHIPS[0];
