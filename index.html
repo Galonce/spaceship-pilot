@@ -506,7 +506,7 @@ const ALBUM = [
   {k:'ambush',  icon:'🪨',     he:'סלע מארב',       en:'Ambush Rock',     dhe:'נראה כמו סלע... עד שהוא פותח עיניים', den:'Looks like a rock... until it opens its eyes'},
   {k:'snake',   icon:'🐍',     he:'נחש החלל',       en:'Space Snake',     dhe:'ארוך! כל חלק צריך לפוצץ בנפרד',     den:'Long! Every part must be destroyed'},
   {k:'zombie',  key:'raider',  c:'#8fd06a', he:'הזומבי', en:'The Zombie', dhe:'חוזר לחיים אם לא אוספים את העצמות שלו', den:'Comes back unless you grab its bones'},
-  ...['mini','mother','octo','splitter','phantom','dragon','crab','eye','mirror','king','volcano','giant','void'].map(b=>({k:'boss:'+b, boss:b})),
+  ...['mini','mother','octo','splitter','shark','phantom','dragon','crab','eye','mirror','king','volcano','giant','void'].map(b=>({k:'boss:'+b, boss:b})),
 ];
 const albumName = a => a.boss ? tr(BOSSES[a.boss].name) : L(a.he, a.en);
 const STORY = [
@@ -619,7 +619,7 @@ const CARD_SETS = [
   {id:'s1', icon:'⚔️', he:'לוחמי החלל', en:'Space Fighters',  ks:['hunter','sniper','kami','tank'], prize:3000},
   {id:'s2', icon:'🦹', he:'הערמומיים',  en:'The Sneaky Ones', ks:['thief','mirror','cloud','ambush'], prize:5000},
   {id:'s3', icon:'👾', he:'המפלצות',    en:'The Monsters',    ks:['grower','builder','snake','zombie','mine','fleet'], prize:8000},
-  {id:'s4', icon:'👑', he:'הבוסים',     en:'The Bosses',      ks:['mother','octo','splitter','phantom','dragon','crab','eye','mirror','king','volcano','giant','void'].map(b=>'boss:'+b), prize:20000},
+  {id:'s4', icon:'👑', he:'הבוסים',     en:'The Bosses',      ks:['mother','octo','splitter','shark','phantom','dragon','crab','eye','mirror','king','volcano','giant','void'].map(b=>'boss:'+b), prize:20000},
 ];
 const cardIcon = k => k.startsWith('boss:') ? BOSS_EMOJI(k.slice(5)) : (CARD_EMOJI[k] || '🃏');
 const cardName = k => { const A = ALBUM.find(a=>a.k===k); return A ? albumName(A) : k; };
@@ -657,8 +657,8 @@ const KING = 999999999, KING_KEY = SAVE_KEY + '_king', KING_REC = SAVE_KEY + '_k
 const countsLv = () => !kingRun && !['train','wboss','race','custom'].includes(mode);
 const fmtC = n => save.king ? '∞' : n;
 var kingLeaving = false;
-// kingRun: the secret game being played now ({type:'time'|'boss'|'castle'|'try'}), or null in a normal game
-let kingRun = null, kingNext = null, kingBoss = null, castle = null, trial = null, chickenT = 0, kingPath = [];
+// kingRun: the secret game being played now ({type:'time'|'boss'|'castle'}), or null in a normal game
+let kingRun = null, kingNext = null, kingBoss = null, castle = null, chickenT = 0, kingPath = [];
  let nameAtFocus = save.name;
 $('name').addEventListener('focus', ()=>{ nameAtFocus = save.name; });
 function kingMode(){
@@ -850,6 +850,8 @@ function refreshMenu(){
   { const HD = activeHoliday(); $('holidayBanner').classList.toggle('hidden', !HD); if(HD) $('holidayBanner').textContent = HOLIDAYS[HD].icon + ' ' + L(HOLIDAYS[HD].he, HOLIDAYS[HD].en) + ' ' + HOLIDAYS[HD].icon; }
   if(save.coins>=100000) awardSecret('rich');
   checkTitles(); $('titleShow').textContent = titleName() ? '🏷️ ' + titleName() : '';
+  if(save.resume && save.resume.kingRun && save.resume.kingRun.type==='try') save.resume = null;   // a paused test fight that no longer exists
+  if(save.king) ALBUM.forEach(a=>{ save.album[a.k] = 1; if(a.boss && a.boss!=='mini') save.cards[a.k] = save.cards[a.k] || 1; });   // new bosses are open to the King
   const R0 = save.resume; $('contBtn').classList.toggle('hidden', !R0);
   if(R0) $('contBtn').textContent = L('▶ המשך משחק · ','▶ Continue · ') + modeLabel(R0.mode) + ' · ' + (R0.mode==='story' ? L('פרק ','Chapter ') + (R0.storyCh+1) : R0.mode==='survival' ? L('גל ','Wave ') + R0.wave : L('שלב ','Stage ') + R0.level);
   if($('wheelBtn')) $('wheelBtn').textContent = (save.wheel === todayStr() ? '' : '✨ ') + L('🎡 גלגל','🎡 Wheel');
@@ -1421,7 +1423,7 @@ function reset(){
 }
 function updHud(){
   $('score').textContent = (mode==='duo' ? '👥' : playerName()) + ' ⭐ ' + score;
-  $('level').style.pointerEvents = save.king ? 'auto' : ''; $('level').textContent = castleOn() ? '🏰' : tryOn() ? BOSS_EMOJI(kingRun.kind) : mode==='tower' ? L('קומה ','Floor ') + floor : mode==='wboss' ? '⏱️ ' + Math.ceil(wbT) : mode==='bossrush' ? L('בוס ','Boss ') + Math.max(1,bossCount) : mode==='survival' ? L('גל ','Wave ') + Math.max(1,wave) : mode==='story' ? L('פרק ','Chapter ') + (storyCh+1) : mode==='race' ? '⏱️ ' + Math.ceil(raceLeft) : L('שלב ','Stage ') + level;
+  $('level').style.pointerEvents = save.king ? 'auto' : ''; $('level').textContent = castleOn() ? '🏰' : mode==='tower' ? L('קומה ','Floor ') + floor : mode==='wboss' ? '⏱️ ' + Math.ceil(wbT) : mode==='bossrush' ? L('בוס ','Boss ') + Math.max(1,bossCount) : mode==='survival' ? L('גל ','Wave ') + Math.max(1,wave) : mode==='story' ? L('פרק ','Chapter ') + (storyCh+1) : mode==='race' ? '⏱️ ' + Math.ceil(raceLeft) : L('שלב ','Stage ') + level;
   $('lives').textContent = lives <= 0 ? '💀' : lives <= 5 ? '❤️'.repeat(lives) : '❤️×' + lives;
 }
 function updBombBtn(){ $('bombCount').textContent = bombs; $('bombBtn').classList.toggle('empty', bombs<=0); }
@@ -1619,7 +1621,7 @@ const BOSSES = {
   void:    {name:'מלך החושך 🌑',  key:null,      c2:'#a040ff', r:60, scale:1,    bc:'#c070ff'},
   mini:    {name:'מיני-בוס 🤖',  key:'tank',     c2:'#3a9bff', r:40, scale:1.6,  bc:'#6ab8ff'},
 };
-const BOSS_ORDER = ['mother','octo','splitter','phantom','dragon','crab','robo','eye','mirror','king','volcano','giant'];
+const BOSS_ORDER = ['mother','octo','splitter','shark','phantom','dragon','crab','robo','eye','mirror','king','volcano','giant'];
 let miniCount = 0;
 function spawnBoss(forced, story, add){
   const kind = forced || BOSS_ORDER[bossCount % BOSS_ORDER.length];
@@ -1630,7 +1632,6 @@ function spawnBoss(forced, story, add){
   if(story) hp = (kind==='mini' ? 80 : 120 + level*14) * (1 + storyCh*.15);
   if(kind==='void') hp *= 2;
   if(kind==='guard') hp *= 2.5;
-  if(tryOn()) hp *= 3;   // the King is very strong: enough time to see every attack
   const B = BOSSES[kind]; hp = Math.round(hp * DF().hp);
   const e = {type:'boss', kind, isBoss:true, gen:0, x:W/2, y:-90, ty:130, vy:70, vx:90, r:B.r, hp, max:hp, fire:2, t:0, flash:0, phase:0,
              key:B.key, c2:B.c2, bc:B.bc, scale:B.scale, pts: kind==='splitter'?40 : kind==='mini'?40 : 100, alpha:1, spin:0, tp:3.5};
@@ -1645,7 +1646,7 @@ function spawnBoss(forced, story, add){
   } else enemies.push(e);
   if(kind==='robo' && !add){ e.joined = 0; [[-.1,-.1],[1.1,-.1],[-.1,.45],[1.1,.45]].forEach(([fx,fy])=>enemies.push({type:'robopart', r:18, hp:Math.round(hp*.1), max:Math.round(hp*.1), pts:10, x:W*fx, y:H*fy, owner:e, t:0, flash:0, fire:99, alpha:1})); showMsg(L('🤖 חלקי רובוט בדרך! פוצץ אותם לפני שהם מתחברים','🤖 Robot parts incoming! Destroy them before they join')); }
   if(kind!=='mini' && !add && mode!=='wboss') narr('בוס מגיע!','Boss incoming!');
-  const nm = tr(B.name) + (kind!=='mini' && kind!=='guard' && !tryOn() && !add ? ' #' + bossCount : '');
+  const nm = tr(B.name) + (kind!=='mini' && kind!=='guard' && !add ? ' #' + bossCount : '');
   if(add){ bossMax += thisMax; bossPool += thisMax; bossName = bossName + ' + ' + tr(B.name); }
   else { bossMax = thisMax; bossPool = thisMax; bossName = nm; }
   bossActive = true; if(!add) bossHits = 0;
@@ -1743,7 +1744,7 @@ function killEnemy(e, quiet){
 }
 function bossDefeated(e){
   say(e.x, e.y, BOSSES[e.kind].bye || pick(BOSS_BYE), true);
-  bossActive = false; ebullets = []; bossLasers = []; if(castle && e.kind==='guard') castle.killed = true; if(trial) trial.killed = true;
+  bossActive = false; ebullets = []; bossLasers = []; if(castle && e.kind==='guard') castle.killed = true;
   slowT = 1.6; victoryFanfare(); danceT = 1.3;
   if(e.kind!=='mini'){ if(lives===1) awardSecret('lastheart'); if(event && event.type==='flip') awardSecret('flipboss'); if(save.silly) awardSecret('sillyboss'); }
   if(mode==='tower' && floorGoal && floorGoal.type==='boss') floorNext = 2.5;
@@ -2581,8 +2582,7 @@ function update(dt){
     }
     if(raceLeft<=0){ addScore(50); runNotes.push(L('🏁 סיימת את המירוץ! +50','🏁 You finished the race! +50')); stat('raceDone'); gameOver(); return; }
   }
-  const scripted = mode==='custom' || mode==='wboss' || castleOn() || tryOn();
-  if(tryOn()){ updateTry(dt); if(!running) return; }
+  const scripted = mode==='custom' || mode==='wboss' || castleOn();
   if(castleOn()){ updateCastle(dt); if(!running) return; }
   if(mode==='tower') updateTower(dt);
   if(mode==='wboss'){ updateWBoss(dt); if(!running) return; }
@@ -3308,7 +3308,6 @@ function renderModes(){
   items.push({m:'defend', icon:'🌍', name:L('הגנה על הכוכב','Defend the planet'), desc:L('אל תיתן לאף אויב או סלע להגיע לכוכב למטה. יש לו 10 לבבות','Don\'t let any enemy or rock reach the planet below. It has 10 hearts')});
   items.push({m:'custom', icon:'🎨', name:L('השלב שלי','My level'), desc:L('בנה שלב בעצמך ושחק בו! (פחות מטבעות)','Build your own level and play it! (fewer coins)')});
   items.push({m:'dodge', icon:'🌠', name:L('רק להתחמק','Just dodge'), desc:L('בלי יריות! מתחמקים מאסטרואידים ואוספים כוכבים','No shooting! Dodge asteroids and collect stars')});
-  if(save.king) items.unshift({icon:'🦈', name:L('ניסיון: כריש הרעם','Test: Thunder Shark'), desc:L('בוס חדש שרק המלך יכול לנסות! עוד לא נמצא במשחק הרגיל','A new boss that only the King can try! Not in the normal game yet'), go:()=>kingStart({type:'try', kind:'shark'}, 'normal')});
   // difficulty picker
   const dRow = document.createElement('div'); dRow.className='tabs';
   for(const k in DIFFS){ const d = DIFFS[k], b = document.createElement('button'); b.className='tab' + (save.diff===k?' on':''); b.textContent = d.icon + ' ' + L(d.he, d.en); b.onclick = ()=>{ save.diff=k; persist(); beep(660,.08,'sine',.05); renderModes(); }; dRow.append(b); }
@@ -3318,7 +3317,7 @@ function renderModes(){
     const c = card(); c.classList.add('click');
     const ic = document.createElement('div'); ic.className='icon'; ic.textContent = it.icon;
     const [info, sm] = infoBox(it.name, it.desc); sm.style.whiteSpace='pre-line';
-    c.append(ic, info); c.onclick = ()=> it.go ? it.go() : it.m==='story' ? openStory() : it.m==='custom' ? openBuilder() : it.m==='galaxy' ? (renderGalaxy(), show('galaxyScr')) : (it.m==='wboss' && save.wboss.won) ? beep(150,.2,'square',.05) : start(it.m); list.append(c);
+    c.append(ic, info); c.onclick = ()=> it.m==='story' ? openStory() : it.m==='custom' ? openBuilder() : it.m==='galaxy' ? (renderGalaxy(), show('galaxyScr')) : (it.m==='wboss' && save.wboss.won) ? beep(150,.2,'square',.05) : start(it.m); list.append(c);
   }
 }
 function openStory(){
@@ -3722,8 +3721,8 @@ function renderQuests(){
   } else if(qtab==='album'){
     const got = ALBUM.filter(a=>save.album[a.k]).length;
     const n = document.createElement('div'); n.className='note'; n.textContent = L('פוצצת ' + got + ' מתוך ' + ALBUM.length + ' סוגי אויבים','You destroyed ' + got + ' of ' + ALBUM.length + ' enemy types'); list.append(n);
-    ALBUM.concat(save.king ? [{k:'boss:shark', boss:'shark', test:true}] : []).forEach(a=>{
-      const has = a.test || !!save.album[a.k];
+    ALBUM.forEach(a=>{
+      const has = !!save.album[a.k];
       const c = card(); if(!has) c.classList.add('locked'); if(a.boss) c.dataset.boss = a.boss;
       let pic;
       if(a.key){ pic = document.createElement('canvas'); pic.width=64*DPR; pic.height=64*DPR; const g = pic.getContext('2d'); g.scale(DPR,DPR); g.translate(32,32); g.rotate(Math.PI); if(!has) g.filter='brightness(0)'; drawShip(g, a.key, a.c, true, 0, false, .78); }
@@ -3981,11 +3980,10 @@ function kingTaps(n, fn){ let c = 0, last = 0; return ()=>{ const now = performa
 
 // runs from reset(), at the start of every game
 function kingReset(){
-  chickenT = 0; kingPath = []; kingBoss = null; castle = null; trial = null;
+  chickenT = 0; kingPath = []; kingBoss = null; castle = null;
   if(!kingRun) return;
   if(kingRun.type==='time'){ worldIdx = Math.floor((level-1)/5) % WORLDS.length; bossCount = Math.floor((level-1)/5); miniCount = Math.floor((level+1)/5); msgQ.shift(); msgQ.unshift({text:L('🚀 מכונת הזמן: שלב ','🚀 Time machine: stage ') + level, t:2}); }
   if(kingRun.type==='boss') kingBoss = {type:'boss', kind:kingRun.kind, isBoss:true, gen:0, t:0, flash:0, fire:1, alpha:1, joined:4, cd:{}, seqs:[], beams:[], trail:[], segs:[], hp:1, max:1, bc:BOSSES[kingRun.kind].bc, x:W/2, y:H-130};
-  if(kingRun.type==='try'){ level = levelStart = 10; worldIdx = 2; trial = {phase:0, t:0, killed:false}; msgQ.shift(); }
   if(kingRun.type==='castle'){ worldIdx = 5; castle = {phase:0, t:0, spawn:1, y:-230, gate:0, killed:false}; }
 }
 
@@ -4270,7 +4268,7 @@ function drawGuard(g, e, t){
 }
 BOSS_DRAW.guard = drawGuard;
 
-// --- the boss that is being tested: Thunder Shark ---
+// --- Thunder Shark ---
 // Thunder Shark, drawn around (0,0), about 130 wide. angry = phase 2
 function drawShark(g, t, angry){
   const C = angry ? {a:'#ff8a9a',b:'#c81e4a',c:'#4a0420',glow:'#ff3050',arc:'#ffb0c0',eye:'#ffffff',belly:'#ffe3e3',belly2:'#d98a98'} : {a:'#9fe0ff',b:'#2f7fd0',c:'#0c2350',glow:'#4ac8ff',arc:'#e4faff',eye:'#ffe14a',belly:'#ffffff',belly2:'#a9c4de'};
@@ -4357,14 +4355,6 @@ function drawZap(g, x, y0, y1, big){
   g.lineJoin = 'round'; g.shadowColor = '#4ac8ff'; g.shadowBlur = 24;
   for(const [w,c] of [[big?20:9,'rgba(74,200,255,.55)'],[big?7:3,'#fff']]){ g.beginPath(); p.forEach((q,i)=>i ? g.lineTo(...q) : g.moveTo(...q)); g.lineWidth = w; g.strokeStyle = c; g.stroke(); }
   g.shadowBlur = 0;
-}
-// A test fight against a boss that is not in the normal game yet. Only the King can play it.
-const tryOn = () => !!(kingRun && kingRun.type==='try');
-function updateTry(dt){
-  const c = trial; c.t += dt;
-  if(c.phase===0 && c.t>1.5){ c.phase = 1; c.killed = false; spawnBoss(kingRun.kind); }
-  else if(c.phase===1 && !bossActive){ if(c.killed){ c.phase = 2; c.t = 0; } else { c.phase = 0; c.t = 0; } }   // not killed: the rewind went back to before the boss came
-  else if(c.phase===2){ if(bossActive){ c.phase = 1; c.killed = false; } else if(c.t>4){ runNotes.unshift(L('🎉 ניצחת את ','🎉 You beat ') + tr(BOSSES[kingRun.kind].name) + '!'); gameOver(); } }
 }
 
 
