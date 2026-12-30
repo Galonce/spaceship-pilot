@@ -28,6 +28,38 @@
   .rank .bar, .pbar { width:100%; height:12px; border-radius:99px; background:rgba(255,255,255,.12); border:1.5px solid rgba(255,255,255,.3); overflow:hidden; }
   .rank .fill, .pbar .fill { height:100%; background:linear-gradient(90deg,#5ee0ff,#ff5ec8); border-radius:99px; transition:width .4s; }
   .rank small { font-size:13px; opacity:.85; white-space:pre-line; line-height:1.5; }
+  .packOv { position:fixed; inset:0; z-index:45; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:14px; background:radial-gradient(circle,#4a1f9a,#0a0420 75%); color:#fff; text-align:center; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+  .packHead { font-size:24px; font-weight:800; color:#ffd84a; }
+  .packStage { position:relative; width:100%; min-height:310px; max-height:70vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; }
+  .packFoot { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; min-height:58px; }
+  .packHint { font-size:18px; font-weight:700; }
+  .pack { width:168px; height:236px; cursor:pointer; animation:packBob 1.6s ease-in-out infinite; filter:drop-shadow(0 0 22px #ff5ec8aa); }
+  .packTop { height:34px; background:repeating-linear-gradient(90deg,#c9d4ff 0 6px,#8f9be0 6px 12px); border-radius:8px 8px 0 0; }
+  .packBody { position:relative; overflow:hidden; height:202px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:linear-gradient(150deg,#ff5ec8,#7a3aff 55%,#2a7bff); border-radius:0 0 10px 10px; border-bottom:10px solid #8f9be0; }
+  .pack.boss { filter:drop-shadow(0 0 26px #ffd84aaa); } .pack.boss .packBody { background:linear-gradient(150deg,#ffd84a,#ff7a1a 50%,#b0123a); }
+  .packIcon { font-size:84px; line-height:1.1; } .packN { font-weight:800; font-size:18px; }
+  .packShine { position:absolute; top:-20%; left:-60%; width:36%; height:140%; background:linear-gradient(90deg,transparent,#fff8,transparent); transform:rotate(18deg); animation:packShine 2.4s infinite; }
+  .pack.shake { animation:packShake .12s linear infinite; }
+  .pack.torn { animation:none; } .pack.torn .packTop { transition:.38s ease-in; transform:translate(70px,-190px) rotate(50deg); opacity:0; } .pack.torn .packBody { transition:.38s ease-in; transform:translateY(130px) scale(.8); opacity:0; }
+  .packFlash { position:absolute; left:50%; top:45%; width:60px; height:60px; margin:-30px; border-radius:50%; background:#fff; box-shadow:0 0 60px 40px #fff; animation:packFlash .45s forwards; pointer-events:none; }
+  .pcRow { display:flex; gap:10px; justify-content:center; width:100%; }
+  .pc { width:min(29vw,140px); height:min(42vw,202px); perspective:700px; cursor:pointer; animation:pcIn .4s backwards; }
+  .pcIn { position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .45s; } .pc.open .pcIn { transform:rotateY(180deg); }
+  .pcBack, .pcFace { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; border-radius:12px; border:3px solid #fff; box-sizing:border-box; width:100%; height:100%; }
+  .pcIn > * { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .pcBack { font-size:42px; background:repeating-linear-gradient(45deg,#2a1466 0 10px,#3a1c8a 10px 20px); }
+  .pcFace { background:linear-gradient(160deg,#ff9af0,#7a3aff); padding:4px; } .pcIn .pcFace { transform:rotateY(180deg); }
+  .pc.boss .pcFace { background:linear-gradient(160deg,#ffe98a,#ff9a1a 55%,#c02a3a); border-color:#ffd84a; } .pc.boss.open { filter:drop-shadow(0 0 16px #ffd84a); }
+  .pcIcon { font-size:min(12vw,56px); line-height:1.15; } .pcName { font-size:14px; font-weight:800; line-height:1.15; text-shadow:0 1px 3px #0008; }
+  .pcNew { font-size:13px; font-weight:800; color:#1a0a3a; background:#7dffb0; border-radius:99px; padding:1px 9px; } .pcHave { font-size:12px; }
+  .pcGrid { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; overflow-y:auto; max-width:560px; padding:4px; }
+  .pc.mini { width:78px; height:112px; cursor:default; } .pc.mini .pcFace { gap:2px; } .pc.mini .pcIcon { font-size:32px; } .pc.mini .pcName { font-size:11px; }
+  @media (max-height:520px) { .packOv { gap:4px; padding:6px; } .packHead { font-size:18px; } .packStage { min-height:0; gap:8px; flex:1; } .pack { zoom:.72; } .pc:not(.mini) { width:104px; height:148px; } .packHint { font-size:15px; } }
+  @keyframes packBob { 50% { transform:translateY(-10px) rotate(-2deg); } }
+  @keyframes packShake { 25% { transform:translateX(-7px) rotate(-3deg); } 75% { transform:translateX(7px) rotate(3deg); } }
+  @keyframes packShine { 60%,100% { left:130%; } }
+  @keyframes packFlash { to { transform:scale(9); opacity:0; } }
+  @keyframes pcIn { from { transform:translateY(60px) scale(.3); opacity:0; } }
   #toast { position:fixed; left:50%; top:38%; transform:translate(-50%,-50%) scale(.6); opacity:0; pointer-events:none; z-index:20; text-align:center; color:#fff; background:linear-gradient(135deg,#3a1580,#7a1f8a); border:3px solid #ffd84a; border-radius:24px; padding:20px 28px; box-shadow:0 0 50px rgba(255,216,74,.6); transition:all .35s cubic-bezier(.3,1.6,.5,1); min-width:240px; max-width:90vw; }
   #toast.show { opacity:1; transform:translate(-50%,-50%) scale(1); }
   #toast .t1 { font-size:46px; }
@@ -594,7 +626,7 @@ const MERCHANT = [
   {icon:'🎆', he:'ריקוד זיקוקים נדיר', en:'Rare fireworks dance',  price:7000,  owned:()=>save.dances.includes('fireworks'), give:()=>{ save.dances.push('fireworks'); save.dance='fireworks'; }},
   {icon:'⛏️', he:'ארגז חומרים',        en:'Materials crate',       price:8000,  owned:()=>false, give:()=>{ save.mats.iron=(save.mats.iron||0)+20; save.mats.crystal=(save.mats.crystal||0)+12; save.mats.gold=(save.mats.gold||0)+6; }},
   {icon:'🐲', he:'מדבקת דרקון נדירה',  en:'Rare dragon sticker',   price:6000,  owned:()=>save.stickers.includes('🐲'), give:()=>{ save.stickers.push('🐲'); save.sticker='🐲'; }},
-  {icon:'🎴', he:'חבילת קלפי בוסים',   en:'Boss card pack',        price:12000, owned:()=>false, give:()=>{ for(let i=0;i<3;i++) gotCard(pick(CARD_SETS[3].ks), true); }},
+  {icon:'🎴', he:'חבילת קלפי בוסים',   en:'Boss card pack',        price:12000, owned:()=>false, give:()=>{ addPack('חבילת קלפי בוסים', 'Boss card pack', '🎴', ()=>pick(CARD_SETS[3].ks)); showPacks(); }},
 ];
 const merchantToday = () => { const t = todayStr(); let h = 0; for(const ch of t) h = (h*31 + ch.charCodeAt(0)) >>> 0; return MERCHANT[h % MERCHANT.length]; };
 const shipStage = i => { const x = save.shipXP[i] || 0; return x>=1000 ? 3 : x>=300 ? 2 : 1; };
@@ -1928,7 +1960,7 @@ function seasonXP(n){
   while(save.season.got < SEASON_TIERS && save.season.xp >= (save.season.got+1)*SEASON_XP){
     save.season.got++; const r = seasonReward(save.season.got);
     if(r.coins) save.coins += r.coins;
-    if(r.pack) for(let i=0;i<3;i++) gotCard(randomCard(), true);
+    if(r.pack) addPack('חבילה מכרטיס העונה', 'Season pass pack', '🃏', randomCard);
     notify('🎟️', L('כרטיס עונה: שלב ','Season pass: tier ') + save.season.got, r.coins ? '+' + r.coins + ' 🪙' : L('🃏 חבילת קלפים!','🃏 A card pack!'));
   }
 }
@@ -2012,7 +2044,7 @@ function gotCard(k, quiet){
   const isNew = !save.cards[k];
   save.cards[k] = (save.cards[k]||0) + 1;
   if(!quiet){ showMsg('🃏 ' + (isNew ? L('קלף חדש: ','New card: ') : L('קלף: ','Card: ')) + cardName(k)); beep(1000,.12,'sine',.06,500); }
-  for(const cs of CARD_SETS) if(!save.cardSets[cs.id] && cs.ks.every(x=>save.cards[x])){ save.cardSets[cs.id] = 1; save.coins += cs.prize; notify('🃏', L('סדרה הושלמה: ','Set complete: ') + L(cs.he, cs.en), '+' + cs.prize + ' 🪙'); }
+  for(const cs of CARD_SETS) if(!save.cardSets[cs.id] && cs.ks.every(x=>save.cards[x])){ save.cardSets[cs.id] = 1; save.coins += cs.prize; const n = ['🃏', L('סדרה הושלמה: ','Set complete: ') + L(cs.he, cs.en), '+' + cs.prize + ' 🪙']; if(packHold) packNotes.push(n); else notify(...n); }
   persist();
 }
 function takePhoto(){
@@ -3141,7 +3173,7 @@ function loop(t){
 
 // ================= SCREENS =================
 const SCREENS = ['start','modes','shop','quests','over','jukebox','settings','wheel','editor','login','profiles','builder','galaxyScr','garage','kingTime','gift','backup'];
-function show(id){ SCREENS.forEach(s=>$(s).classList.toggle('hidden', s!==id)); $('hud').classList.add('hidden'); }
+function show(id){ SCREENS.forEach(s=>$(s).classList.toggle('hidden', s!==id)); $('hud').classList.add('hidden'); packCheck(id); }
 function setGameButtons(on){ $('fireBtn').classList.toggle('hidden', !on || (['duo','dodge','race','reverse'].includes(mode) && !bossRun())); fireHeld=false; showBossBtns(on && bossRun()); ['pauseBtn','bombBtn','abilBtn','dashBtn','rewindBtn'].forEach(id=>$(id).classList.toggle('hidden', !on)); $('rewindBtn').classList.toggle('cd', rewinds<=0); $('parryBtn').classList.toggle('hidden', !on || ['dodge','race','reverse'].includes(mode)); $('swapBtn').classList.toggle('hidden', !on || (mode!=='train' && (!save.weapon2 || save.weapon2===save.weapon)) || mode==='dodge'); updSwap(); }
 
 function start(m, snap){
@@ -3555,11 +3587,56 @@ function randomCard(){
   if(Math.random() < .12) return pick(CARD_SETS[3].ks);
   return pick([].concat(...CARD_SETS.slice(0,3).map(cs=>cs.ks)));
 }
-function openPack(pk){
-  const got = []; let fresh = 0;
-  for(let i=0;i<pk.packs*CARDS_PER_PACK;i++){ const k = randomCard(); if(!save.cards[k]){ fresh++; got.push('🆕' + cardIcon(k)); } else got.push(cardIcon(k)); gotCard(k, true); }
-  showToast(pk.icon, L('פתחת ','You opened ') + L(pk.he, pk.en) + '!', got.join(' ') + (fresh ? '\n🆕 ' + fresh + L(' קלפים חדשים!',' new cards!') : ''));
-  persist();
+// ================= CARD PACKS =================
+// The cards are saved as soon as a pack is won, so nothing is lost if the game closes. save.packQ holds the packs that still have to be opened on screen.
+if(!Array.isArray(save.packQ)) save.packQ = [];
+let packNotes = [], packHold = false;
+function addPack(he, en, icon, next){
+  packHold = true;
+  const cards = []; for(let i=0;i<CARDS_PER_PACK;i++){ const k = next(); gotCard(k, true); cards.push([k, save.cards[k]]); }
+  packHold = false;
+  save.packQ.push({he, en, icon, cards}); persist();
+}
+function openPack(pk){ for(let i=0;i<pk.packs;i++) addPack('חבילת קלפים', 'Card pack', '🃏', randomCard); showPacks(); }
+// packs that were won during a game wait for a quiet screen
+function packCheck(id){ if(['start','over'].includes(id)) setTimeout(()=>{ if(save.packQ.length && !running && !replay && !$(id).classList.contains('hidden')) showPacks(); }, 900); }
+function showPacks(){
+  if(!save.packQ.length || document.querySelector('.packOv')) return;
+  const total = save.packQ.length; let no = 0, busy = false, act = null;
+  const mk = (cls, txt, par) => { const d = document.createElement('div'); d.className = cls; if(txt) d.textContent = txt; if(par) par.append(d); return d; };
+  const ov = mk('packOv'), head = mk('packHead', '', ov), stage = mk('packStage', '', ov), foot = mk('packFoot', '', ov);
+  const button = (txt, fn, alt) => { const b = document.createElement('button'); b.className = 'btn' + (alt ? ' small' : ''); b.textContent = txt; b.onclick = e => { e.stopPropagation(); fn(); }; foot.append(b); return b; };
+  const onKey = e => { e.stopPropagation(); if(e.key==='Enter' || e.key===' '){ e.preventDefault(); if(!e.repeat && act) act(); } };
+  const close = () => { window.removeEventListener('keydown', onKey, true); ov.remove(); packNotes.splice(0).forEach(n=>notify(...n)); refreshMenu(); };
+  const face = (k, n) => { const f = mk('pcFace'); mk('pcIcon', cardIcon(k), f); mk('pcName', cardName(k).replace(' '+cardIcon(k),''), f); mk(n===1 ? 'pcNew' : 'pcHave', n===1 ? L('חדש!','NEW!') : L('יש לך ','You have ') + n, f); return f; };
+  function pack(){
+    const pk = save.packQ[0]; no++; busy = false; stage.innerHTML = ''; foot.innerHTML = '';
+    head.textContent = L(pk.he, pk.en) + (total>1 ? ' · ' + no + '/' + total : '');
+    const p = mk('pack' + (pk.icon==='🎴' ? ' boss' : ''), '', stage);
+    mk('packTop', '', p); const body = mk('packBody', '', p); mk('packIcon', pk.icon, body); mk('packN', L(CARDS_PER_PACK + ' קלפים', CARDS_PER_PACK + ' cards'), body); mk('packShine', '', body);
+    mk('packHint', L('👆 לחץ על החבילה כדי לפתוח!','👆 Tap the pack to open it!'), stage);
+    act = p.onclick = () => { if(busy) return; busy = true; act = null; p.classList.add('shake'); foot.innerHTML = ''; [220,280,350,440].forEach((f,i)=>setTimeout(()=>beep(f,.1,'square',.05,60), i*140));
+      setTimeout(()=>{ if(!ov.isConnected) return; p.classList.add('torn'); mk('packFlash', '', stage); beep(1400,.35,'sawtooth',.05,-1100); setTimeout(()=>cards(pk), 380); }, 620); };
+    if(save.packQ.length>1) button(L('פתח את כולן ביחד','Open them all at once'), all, true);
+  }
+  function cards(pk){
+    save.packQ.shift(); persist();
+    stage.innerHTML = ''; const row = mk('pcRow', '', stage), hint = mk('packHint', L('👆 לחץ על כל קלף כדי להפוך אותו','👆 Tap each card to flip it'), stage); let left = pk.cards.length;
+    const flips = pk.cards.map(([k,n],i)=>{ const boss = k.startsWith('boss:'), c = mk('pc' + (boss ? ' boss' : ''), '', row), inn = mk('pcIn', '', c); c.style.animationDelay = i*.12 + 's'; mk('pcBack', '🚀', inn); inn.append(face(k,n)); let done = false;
+      return c.onclick = () => { if(done) return; done = true; left--; c.classList.add('open'); beep(boss ? 880 : 620, .15, 'sine', .06, 300); if(boss) [660,880,1100,1320].forEach((f,j)=>setTimeout(()=>beep(f,.14,'square',.05), 150+j*90)); else if(n===1) setTimeout(()=>beep(1200,.15,'sine',.06,300), 160); if(!left) finish(); }; });
+    const flipAll = () => flips.forEach((f,i)=>setTimeout(f, i*160));
+    foot.innerHTML = ''; button(L('הפוך את כולם','Flip them all'), flipAll, true); act = flipAll;
+    function finish(){ hint.style.visibility = 'hidden'; foot.innerHTML = ''; act = null;
+      setTimeout(()=>{ if(!ov.isConnected) return; if(save.packQ.length){ button(L('לחבילה הבאה 🃏','Next pack 🃏'), pack); if(save.packQ.length>1) button(L('פתח את כולן ביחד','Open them all at once'), all, true); act = pack; } else { button(L('יש! 🎉','Yay! 🎉'), close); act = close; } }, 450); }
+  }
+  function all(){
+    const list = save.packQ.splice(0).flatMap(p=>p.cards); persist(); stage.innerHTML = ''; foot.innerHTML = '';
+    const fresh = list.filter(c=>c[1]===1).length; head.textContent = L('קיבלת ' + list.length + ' קלפים!', 'You got ' + list.length + ' cards!') + (fresh ? L(' ' + fresh + ' חדשים', ' ' + fresh + ' new') : '');
+    const g = mk('pcGrid', '', stage); list.forEach(([k,n],i)=>{ const c = mk('pc mini' + (k.startsWith('boss:') ? ' boss' : ''), '', g); c.style.animationDelay = Math.min(i*.05, 1.5) + 's'; c.append(face(k,n)); });
+    [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.16,'square',.05), i*100));
+    button(L('יש! 🎉','Yay! 🎉'), close); act = close;
+  }
+  window.addEventListener('keydown', onKey, true); document.body.append(ov); pack();
 }
 function openBox(big){
   const before = pLevel();
@@ -4475,7 +4552,7 @@ S = SHIPS[save.ship] || SHIPS[0];
 players = [{x:W/2, y:H-130, tx:W/2, ty:H-130, name:''}];
 checkMedals(); persist();
 applyLang();
-setTimeout(showLogin, 400);
+setTimeout(()=>{ if(!showLogin()) packCheck('start'); }, 400);
 requestAnimationFrame(loop);
 </script>
 </body>
