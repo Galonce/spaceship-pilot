@@ -247,6 +247,15 @@ if(!/Mac|iPhone|iPad|iPod/.test((navigator.platform||'') + ' ' + navigator.userA
   <button class="btn small" id="giftBack" data-en="Back">חזרה</button>
 </div>
 
+<div id="backup" class="screen hidden">
+  <div style="font-size:54px">💾</div>
+  <h2 id="backupTitle"></h2>
+  <p id="backupNote" style="white-space:pre-line"></p>
+  <button class="btn" id="backupOk"></button>
+  <button class="btn small" id="backupNo"></button>
+</div>
+<input type="file" id="backupFile" class="hidden">
+
 <div id="kingTime" class="screen listScreen hidden">
   <h2 data-en="🚀 Time Machine">🚀 מכונת הזמן</h2>
   <div class="note" data-en="Which stage do you want to fly to? (This game doesn't count as a record)">לאיזה שלב לטוס? (המשחק הזה לא נחשב לשיא)</div>
@@ -3118,7 +3127,7 @@ function loop(t){
 }
 
 // ================= SCREENS =================
-const SCREENS = ['start','modes','shop','quests','over','jukebox','settings','wheel','editor','login','profiles','builder','galaxyScr','garage','kingTime','gift'];
+const SCREENS = ['start','modes','shop','quests','over','jukebox','settings','wheel','editor','login','profiles','builder','galaxyScr','garage','kingTime','gift','backup'];
 function show(id){ SCREENS.forEach(s=>$(s).classList.toggle('hidden', s!==id)); $('hud').classList.add('hidden'); }
 function setGameButtons(on){ $('fireBtn').classList.toggle('hidden', !on || (['duo','dodge','race','reverse'].includes(mode) && !bossRun())); fireHeld=false; showBossBtns(on && bossRun()); ['pauseBtn','bombBtn','abilBtn','dashBtn','rewindBtn'].forEach(id=>$(id).classList.toggle('hidden', !on)); $('rewindBtn').classList.toggle('cd', rewinds<=0); $('parryBtn').classList.toggle('hidden', !on || ['dodge','race','reverse'].includes(mode)); $('swapBtn').classList.toggle('hidden', !on || (mode!=='train' && (!save.weapon2 || save.weapon2===save.weapon)) || mode==='dodge'); updSwap(); }
 
@@ -3776,6 +3785,11 @@ function renderSettings(){
     for(const o of opts){ const b = document.createElement('button'); b.className='tab' + (o.on?' on':''); b.textContent = o.label; b.onclick = ()=>{ o.fn(); persist(); beep(660,.08,'sine',.05); renderSettings(); }; tabs.append(b); }
     info.append(tabs); c.append(ic, info); list.append(c);
   };
+  { let at = null; try { at = localStorage.getItem('yairBackupAt'); } catch(e){}
+    row('💾', L('גיבוי','Backup'), L('שומר לקובץ את כל השחקנים, המטבעות והשיאים. אפשר לפתוח אותו גם במכשיר אחר','Saves all the players, coins and records to a file. You can open it on another device too') + (at ? L(' · גיבוי אחרון: ',' · Last backup: ') + at : L(' · עוד לא עשית גיבוי',' · No backup yet')), [
+      {label:L('💾 שמור גיבוי','💾 Save a backup'), fn:saveBackup},
+      {label:L('📖 פתח גיבוי','📖 Open a backup'), fn:()=>{ $('backupFile').value = ''; $('backupFile').click(); }},
+      ...(hasUndo() ? [{label:L('⏪ בטל את השחזור','⏪ Undo the restore'), fn:askUndo}] : [])]); }
   row('🌐', L('שפה','Language'), '', [
     {label:'עברית', on:save.lang!=='en', fn:()=>{ save.lang='he'; applyLang(); }},
     {label:'English', on:save.lang==='en', fn:()=>{ save.lang='en'; applyLang(); }}]);
@@ -4288,6 +4302,67 @@ $('giftBack').addEventListener('click', backToMenu);
 $('giftCopy').addEventListener('click', async ()=>{ try { await navigator.clipboard.writeText($('giftCode').textContent); $('giftCopy').textContent = L('✅ הועתק!','✅ Copied!'); } catch(e){ $('giftCopy').textContent = L('לחיצה ארוכה על הקוד מעתיקה אותו','Press and hold the code to copy it'); } });
 // a gift code typed as the pilot's name works too, and the name goes back to what it was
 $('name').addEventListener('blur', ()=>{ if(save.king || !giftValue(save.name)) return; const code = save.name; save.name = giftValue(nameAtFocus) ? '' : nameAtFocus; $('name').value = save.name; persist(); const err = redeemGift(code); if(err) showToast('🎁', err, ''); });
+
+// ================= BACKUP =================
+// Everything the game saves is in localStorage, so a backup file is a copy of these keys (all players, and the King).
+// Opening a backup replaces everything; what was there before is kept in UNDO_KEY, so it can be undone.
+const BACKUP_RX = /^yair(Profiles|Best|Space(_p\d+)?(_king|_kingRecord)?)$/, UNDO_KEY = 'yairUndo';
+function hasUndo(){ try { return !!localStorage.getItem(UNDO_KEY); } catch(e){ return false; } }
+function backupData(){ const o = {}; for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); if(BACKUP_RX.test(k)) o[k] = localStorage.getItem(k); } return o; }
+const isObj = x => !!x && typeof x==='object' && !Array.isArray(x);
+// returns the backup if the text is a good one, otherwise null
+function readBackup(text){
+  try {
+    const b = JSON.parse(text); if(!isObj(b) || b.app!=='spaceship-pilot' || !isObj(b.data)) return null;
+    const ks = Object.keys(b.data); if(!ks.some(k=>/^yairSpace(_p\d+)?$/.test(k))) return null;
+    for(const k of ks) if(!BACKUP_RX.test(k) || typeof b.data[k]!=='string' || (k!=='yairBest' && !isObj(JSON.parse(b.data[k])))) return null;
+    if(b.data.yairProfiles){ const pr = JSON.parse(b.data.yairProfiles); if(!Array.isArray(pr.list) || !pr.list.length || !pr.list.every(x=>isObj(x) && Number.isInteger(x.id)) || !pr.list.some(x=>x.id===pr.cur)) return null; }
+    return b;
+  } catch(e){ return null; }
+}
+async function saveBackup(){
+  persist();
+  const d = new Date(), day = d.getDate() + '.' + (d.getMonth()+1) + '.' + d.getFullYear();
+  const file = new File([JSON.stringify({app:'spaceship-pilot', v:1, day, data:backupData()})], 'spaceship-backup-' + day.replace(/\./g,'-') + '.txt', {type:'text/plain'});
+  let shared = false;
+  if(matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({files:[file]})){
+    try { await navigator.share({files:[file]}); shared = true; } catch(e){ if(e.name==='AbortError') return; }   // closed the share menu: nothing was saved
+  }
+  if(!shared){ const a = document.createElement('a'), u = URL.createObjectURL(file); a.href = u; a.download = file.name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 60000); }
+  try { localStorage.setItem('yairBackupAt', day); } catch(e){}
+  if(!$('settings').classList.contains('hidden')) renderSettings();
+  showToast('💾', L('הגיבוי מוכן!','Your backup is ready!'), L('שמור את הקובץ במקום בטוח','Keep the file somewhere safe'));
+}
+function backupPlayers(data){
+  const pr = data.yairProfiles ? JSON.parse(data.yairProfiles).list : [{id:0}];
+  return pr.map(x=>{ const v = data[profKey(x.id)] ? JSON.parse(data[profKey(x.id)]) : {}; return '🚀 ' + (v.name || L('טייס','Pilot')) + ' · ' + L('שלב ','Stage ') + (v.bestLv||0) + ' · ' + (v.king ? '∞' : (v.coins||0)) + ' 🪙'; }).join('\n');
+}
+function askBackup(title, note, ok, fn){
+  $('backupTitle').textContent = title; $('backupNote').textContent = note;
+  $('backupOk').textContent = ok || ''; $('backupOk').classList.toggle('hidden', !ok); $('backupOk').onclick = fn;
+  $('backupNo').textContent = ok ? L('ביטול','Cancel') : L('חזרה','Back'); show('backup');
+}
+// replaces everything that is saved. If something goes wrong in the middle, the old data is put back.
+function writeAll(data, undo){
+  const old = backupData(), put = o => { for(const k of Object.keys(backupData())) localStorage.removeItem(k); for(const k in o) localStorage.setItem(k, o[k]); };
+  try { localStorage.removeItem(UNDO_KEY); put(data); if(undo) localStorage.setItem(UNDO_KEY, JSON.stringify(old)); }
+  catch(e){ try { put(old); } catch(e2){} askBackup(L('השחזור לא הצליח','The restore failed'), L('אין מספיק מקום במכשיר. שום דבר לא השתנה','There is not enough room on this device. Nothing changed')); return; }
+  kingLeaving = true;   // stops the open game from saving over the restored data
+  try { sessionStorage.setItem('yairRestored', '1'); } catch(e){}
+  location.reload();
+}
+function openBackup(text){
+  const b = readBackup(text);
+  if(!b){ askBackup(L('זה לא קובץ גיבוי','This is not a backup file'), L('בחר את הקובץ ששמרת. השם שלו מתחיל כך:\nspaceship-backup','Pick a file whose name starts with spaceship-backup')); beep(150,.2,'square',.05); return; }
+  askBackup(L('לפתוח את הגיבוי?','Open this backup?'), L('גיבוי מ-','Backup from ') + String(b.day||'?') + '\n' + backupPlayers(b.data) + '\n\n' + L('הוא יחליף את כל מה ששמור עכשיו במכשיר הזה:','It will replace everything saved on this device now:') + '\n' + backupPlayers(backupData()), L('כן, לפתוח','Yes, open it'), ()=>writeAll(b.data, true));
+}
+function askUndo(){
+  let o; try { o = JSON.parse(localStorage.getItem(UNDO_KEY)); } catch(e){} if(!o) return;
+  askBackup(L('לבטל את השחזור?','Undo the restore?'), L('יחזור מה שהיה במכשיר לפני שפתחת את הגיבוי:','This brings back what was here before you opened the backup:') + '\n' + backupPlayers(o), L('כן, להחזיר','Yes, bring it back'), ()=>writeAll(o, true));
+}
+$('backupFile').addEventListener('change', async e=>{ const f = e.target.files[0]; if(!f) return; persist(); let t = ''; try { if(f.size < 2e7) t = await f.text(); } catch(err){} openBackup(t); });
+$('backupNo').addEventListener('click', ()=>{ renderSettings(); show('settings'); });
+try { if(sessionStorage.getItem('yairRestored')){ sessionStorage.removeItem('yairRestored'); setTimeout(()=>showToast('💾', L('הכול חזר!','Everything is back!'), ''), 700); } } catch(e){}
 
 buildCustom();
 S = SHIPS[save.ship] || SHIPS[0];
