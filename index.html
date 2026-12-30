@@ -738,19 +738,20 @@ function nextToast(){
 
 // ================= PLAYER RANK =================
 const RANKS = ['טירון','טייס','טייס בכיר','סרן','רב-סרן','סגן-אלוף','אלוף','מפקד הגלקסיה'];
-const PER_LEVEL = 3;
+const RANK_NEED = [0,3,7,12,18,26,36,48];   // purchases needed for each rank: every step is bigger than the one before (3,4,5,6,8,10,12)
 const levelBonus = lv => (lv-1)*500;
 function xp(){ return Object.values(save.up).reduce((a,b)=>a+b,0) + save.owned.filter(i=>!SHIPS[i]?.secret).length - 1 + save.colors.length - 1 + save.weapons.length - 1 + save.pets.length + save.parts.length + save.stickers.length; }
-function pLevel(){ return Math.min(RANKS.length, 1 + Math.floor(xp()/PER_LEVEL)); }
+// ranks used to cost 3 purchases each: whoever got a rank that way keeps it
+if(!save.rankKeep) save.rankKeep = Math.min(RANKS.length, 1 + Math.floor(xp()/3));
+function pLevel(){ const x = xp(); return Math.max(save.rankKeep, RANK_NEED.filter(n=>x>=n).length); }
 function renderRank(el){
-  const lv = pLevel(), maxed = lv >= RANKS.length, inLv = xp() % PER_LEVEL;
+  const lv = pLevel(), maxed = lv >= RANKS.length, from = RANK_NEED[lv-1], left = maxed ? 0 : RANK_NEED[lv] - xp();
   el.innerHTML = '';
   const t = document.createElement('div'); t.className='title'; t.textContent = '🎖️ ' + L('רמה ','Rank ') + lv + ' · ' + tr(RANKS[lv-1]);
   const bar = document.createElement('div'); bar.className='bar';
-  const fill = document.createElement('div'); fill.className='fill'; fill.style.width = (maxed ? 100 : inLv/PER_LEVEL*100) + '%';
+  const fill = document.createElement('div'); fill.className='fill'; fill.style.width = (maxed ? 100 : Math.max(0, 1 - left/(RANK_NEED[lv]-from))*100) + '%';
   bar.append(fill);
   const sm = document.createElement('small');
-  const left = PER_LEVEL - inLv;
   sm.textContent = maxed ? L('הגעת לרמה הכי גבוהה! 👑','You reached the top rank! 👑') : L('עוד ' + (left===1 ? 'קנייה אחת' : left + ' קניות') + ' לרמה הבאה\n🎁 מתנה ברמה הבאה: ' + levelBonus(lv+1) + ' מטבעות', left + (left===1?' more purchase':' more purchases') + ' to the next rank\n🎁 Next rank gift: ' + levelBonus(lv+1) + ' coins');
   el.append(t, bar, sm);
 }
