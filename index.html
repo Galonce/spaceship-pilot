@@ -100,7 +100,7 @@
 // pictures in emoji.woff2, which look closer to Apple's. An emoji missing from the file falls back to the device's own.
 if(!/Mac|iPhone|iPad|iPod/.test((navigator.platform||'') + ' ' + navigator.userAgent)){
   const st = document.createElement('style');
-  st.textContent = "@font-face{font-family:GameEmoji;src:url(emoji.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+200D,U+2328,U+23E9,U+23EA,U+23ED,U+23F1,U+23F8,U+2600,U+2601,U+2604,U+2622,U+2668,U+2694,U+2699,U+269B,U+26A0,U+26A1,U+26AA,U+26CF,U+2702,U+2705,U+2708,U+2728,U+2744,U+2753,U+2754,U+2757,U+2764,U+2795,U+2B06,U+2B50,U+2B55,U+3030,U+FE0F,U+1F0CF,U+1F195,U+1F1EE,U+1F1F1,U+1F300,U+1F305,U+1F308,U+1F30A,U+1F30B,U+1F30C,U+1F30D,U+1F310,U+1F311,U+1F319,U+1F31F,U+1F320,U+1F327,U+1F32B,U+1F32E,U+1F333,U+1F338,U+1F340,U+1F34C,U+1F354,U+1F355,U+1F369,U+1F36C,U+1F377,U+1F37F,U+1F381,U+1F386,U+1F388,U+1F389,U+1F393,U+1F396,U+1F399,U+1F39F,U+1F3A1,U+1F3A8,U+1F3AC,U+1F3AD,U+1F3AE,U+1F3AF,U+1F3B4,U+1F3B5,U+1F3C0,U+1F3C1,U+1F3C5,U+1F3C6,U+1F3E0,U+1F3F0,U+1F3F7,U+1F3F9,U+1F409,U+1F40B,U+1F40D,U+1F414,U+1F419,U+1F41C,U+1F41F,U+1F420,U+1F422,U+1F423,U+1F425,U+1F426,U+1F431,U+1F432,U+1F436,U+1F438,U+1F43E,U+1F441,U+1F451,U+1F465,U+1F466,U+1F468,U+1F469,U+1F47B,U+1F47D,U+1F47E,U+1F480,U+1F483,U+1F48E,U+1F494,U+1F496,U+1F499,U+1F49A,U+1F4A0,U+1F4A3,U+1F4A5,U+1F4A8,U+1F4AB,U+1F4B0,U+1F4BE,U+1F4C5,U+1F4CB,U+1F4D6,U+1F4F8,U+1F501,U+1F504,U+1F506,U+1F507,U+1F508,U+1F50A,U+1F50D,U+1F512,U+1F513,U+1F51F,U+1F525,U+1F526,U+1F528,U+1F529,U+1F52B,U+1F52E,U+1F531,U+1F534,U+1F535,U+1F54A,U+1F54E,U+1F56F,U+1F573,U+1F5FA,U+1F602,U+1F605,U+1F608,U+1F60E,U+1F610,U+1F620,U+1F642,U+1F643,U+1F680,U+1F6AA,U+1F6AB,U+1F6D2,U+1F6E0,U+1F6E1,U+1F6F0,U+1F6F8,U+1F7E0,U+1F7E2,U+1F7E3,U+1F7E9,U+1F916,U+1F91E,U+1F92B,U+1F938,U+1F947,U+1F948,U+1F949,U+1F95A,U+1F966,U+1F976,U+1F980,U+1F981,U+1F984,U+1F985,U+1F986,U+1F989,U+1F996,U+1F9B4,U+1F9B8,U+1F9B9,U+1F9BE,U+1F9C1,U+1F9CA,U+1F9DF,U+1F9E0,U+1F9E6,U+1F9EA,U+1F9F1,U+1F9F2,U+1F9FD,U+1FA83,U+1FA90,U+1FA99,U+1FA9E,U+1FA9F,U+1FAA8,U+1FABD,U+1FAD3} *{font-family:GameEmoji,'Rubik',sans-serif !important}";
+  st.textContent = "@font-face{font-family:GameEmoji;src:url(emoji.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+200D,U+2328,U+23E9,U+23EA,U+23ED,U+23F1,U+23F8,U+2600,U+2601,U+2604,U+2622,U+2668,U+2694,U+2699,U+269B,U+26A0,U+26A1,U+26AA,U+26CF,U+2702,U+2705,U+2708,U+2728,U+2744,U+2753,U+2754,U+2757,U+2764,U+2795,U+2B06,U+2B50,U+2B55,U+3030,U+FE0F,U+1F0CF,U+1F195,U+1F1EE,U+1F1F1,U+1F300,U+1F305,U+1F308,U+1F30A,U+1F30B,U+1F30C,U+1F30D,U+1F310,U+1F311,U+1F319,U+1F31F,U+1F320,U+1F327,U+1F32B,U+1F32E,U+1F333,U+1F338,U+1F340,U+1F34C,U+1F354,U+1F355,U+1F369,U+1F36C,U+1F377,U+1F37F,U+1F381,U+1F386,U+1F388,U+1F389,U+1F393,U+1F396,U+1F399,U+1F39F,U+1F3A1,U+1F3A8,U+1F3AC,U+1F3AD,U+1F3AE,U+1F3AF,U+1F3B4,U+1F3B5,U+1F3C0,U+1F3C1,U+1F3C5,U+1F3C6,U+1F3E0,U+1F3F0,U+1F3F7,U+1F3F9,U+1F409,U+1F40B,U+1F40D,U+1F414,U+1F419,U+1F41C,U+1F41F,U+1F420,U+1F422,U+1F423,U+1F425,U+1F426,U+1F431,U+1F432,U+1F436,U+1F438,U+1F43E,U+1F441,U+1F451,U+1F465,U+1F466,U+1F468,U+1F469,U+1F47B,U+1F47D,U+1F47E,U+1F480,U+1F483,U+1F48E,U+1F494,U+1F496,U+1F499,U+1F49A,U+1F4A0,U+1F4A3,U+1F4A5,U+1F4A8,U+1F4AB,U+1F4B0,U+1F4BE,U+1F4C5,U+1F4CB,U+1F4D6,U+1F4F8,U+1F501,U+1F504,U+1F506,U+1F507,U+1F508,U+1F50A,U+1F50D,U+1F512,U+1F513,U+1F51F,U+1F525,U+1F526,U+1F528,U+1F529,U+1F52B,U+1F52E,U+1F531,U+1F534,U+1F535,U+1F54A,U+1F54E,U+1F56F,U+1F573,U+1F5FA,U+1F602,U+1F605,U+1F608,U+1F60E,U+1F610,U+1F620,U+1F642,U+1F643,U+1F680,U+1F6AA,U+1F6AB,U+1F6D2,U+1F6E0,U+1F6E1,U+1F6F0,U+1F6F8,U+1F7E0,U+1F7E2,U+1F7E3,U+1F7E9,U+1F916,U+1F91E,U+1F92B,U+1F938,U+1F947,U+1F948,U+1F949,U+1F95A,U+1F966,U+1F976,U+1F980,U+1F981,U+1F984,U+1F985,U+1F986,U+1F988,U+1F989,U+1F996,U+1F9B4,U+1F9B7,U+1F9B8,U+1F9B9,U+1F9BE,U+1F9C1,U+1F9CA,U+1F9DF,U+1F9E0,U+1F9E6,U+1F9EA,U+1F9F1,U+1F9F2,U+1F9FD,U+1FA83,U+1FA90,U+1FA99,U+1FA9E,U+1FA9F,U+1FAA8,U+1FABD,U+1FAD3} *{font-family:GameEmoji,'Rubik',sans-serif !important}";
   document.head.append(st);
   if(document.fonts) document.fonts.load('30px GameEmoji', '🪙').catch(()=>{});
   const P = CanvasRenderingContext2D.prototype, D = Object.getOwnPropertyDescriptor(P, 'font');
@@ -432,7 +432,7 @@ const MISSIONS = [
   {id:'mine',      text:'פוצץ 5 מוקשים',                    goal:5,  reward:350},
 ];
 const EN = {"אדים לוהטים 💨": "Scalding Steam 💨", "מיזוג! כדורי אש שגם מקפיאים אויבים (צריך אש + קרח)": "Fusion! Fireballs that also freeze enemies (needs fire + ice)", "בומרנג חשמלי": "Electric Boomerang", "מיזוג! בומרנג שמשגר ברקים (צריך ברק + בומרנג)": "Fusion! A boomerang that shoots lightning (needs lightning + boomerang)", "פלזמה מונחית": "Homing Plasma", "מיזוג! יריות מונחות שמתפוצצות כמו פלזמה (צריך פלזמה + מונחות)": "Fusion! Homing shots that explode like plasma (needs plasma + homing)", "עולם הסופרנובה": "the Supernova World", "הרובוט המתחבר 🤖": "The Assembling Robot 🤖", "עולם המים": "the Underwater World", "בוס המראה 🪞": "Mirror Boss 🪞", "הר הגעש 🌋": "The Volcano 🌋", "ניצוץ": "Spark", "ברק כחול": "Blue Bolt", "דרקון אש": "Fire Dragon", "צל סגול": "Purple Shadow", "זהב מלכותי": "Royal Gold", "כוכב העל ⭐": "Superstar ⭐", "החללית הראשונה שלך": "Your very first ship", "יורה 2 יריות בכל פעם": "Fires 2 shots at a time", "יריות חזקות פי 2": "Shots are 2x stronger", "3 יריות + עוד 2 לבבות": "3 shots + 2 extra hearts", "3 יריות חזקות + מטבעות כפול!": "3 strong shots + double coins!", "החללית הסודית! 4 יריות, הכי חזקה": "The secret ship! 4 shots, the strongest", "סופרנובה 💫": "Supernova 💫", "טבעת יריות לכל הכיוונים": "A ring of shots in every direction", "מהירות על ⚡": "Hyper Speed ⚡", "יורה כפול ולא נפגע 2.5 שניות": "Double fire and no damage for 2.5 seconds", "נשיפת אש 🔥": "Fire Breath 🔥", "להבה ענקית לפנים": "A giant flame forward", "היעלמות 🌑": "Vanish 🌑", "בלתי נראה ל־3 שניות": "Invisible for 3 seconds", "מטר כוכבים 🌟": "Star Shower 🌟", "כוכבים נופלים + מגן": "Falling stars + shield", "גלקסיה 🌌": "Galaxy 🌌", "סופרנובה + מגן + טילים": "Supernova + shield + missiles", "יריות רגילות": "Normal shots", "הנשק הרגיל": "The standard weapon", "כדורי אש": "Fireballs", "חזקים יותר ומתפוצצים על אויבים קרובים": "Stronger, and explode on nearby enemies", "יריות קרח": "Ice shots", "מאטות את האויבים לשתי שניות": "Slow enemies down for 2 seconds", "ברק מתפצל": "Chain Lightning", "הברק קופץ לאויב נוסף": "The lightning jumps to another enemy", "שוטגן": "Shotgun", "מניפה של כדורים קטנים. חזק מאוד מקרוב!": "A fan of small pellets. Super strong up close!", "יריות נחש": "Snake shots", "שתי יריות שמתפתלות בזיגזג": "Two shots that wiggle in a zigzag", "חץ חודר": "Piercing Arrow", "עובר דרך 3 אויבים בכל יריה": "Goes through 3 enemies per shot", "יריות מונחות": "Homing shots", "היריות מחפשות לבד את האויבים": "Shots find the enemies by themselves", "בומרנג": "Boomerang", "עף קדימה וחוזר אליך, פוגע בכל מה שבדרך": "Flies out and comes back, hitting everything on the way", "פצצות פלזמה": "Plasma bombs", "כדור איטי שמתפוצץ בפיצוץ ענק": "A slow orb that makes a huge explosion", "⚡ מהירות יריה": "⚡ Fire rate", "יורה יותר מהר": "Shoot faster", "💥 עוצמה": "💥 Power", "כל יריה עושה יותר נזק": "Every shot does more damage", "❤️ לב נוסף": "❤️ Extra heart", "מתחילים עם עוד לב": "Start with one more heart", "🛡️ מגן ארוך": "🛡️ Long shield", "המגן מחזיק יותר זמן": "The shield lasts longer", "🧲 מגנט": "🧲 Magnet", "בונוסים נמשכים אליך": "Bonuses fly toward you", "💣 פצצה נוספת": "💣 Extra bomb", "עוד פצצת-על בכל משחק": "One more mega bomb every game", "🤖 חללית עוזרת": "🤖 Helper drone", "חללית קטנה שטסה לידך ויורה": "A small ship that flies next to you and shoots", "צבע מקורי": "Original color", "אדום לוהט": "Hot red", "ירוק רעיל": "Toxic green", "כחול עמוק": "Deep blue", "כתום אש": "Fire orange", "ורוד ניאון": "Neon pink", "טורקיז": "Turquoise", "לבן קרח": "Ice white", "זהב": "Gold", "קשת בענן 🌈": "Rainbow 🌈", "הגלקסיה הסגולה": "the Purple Galaxy", "הערפילית האדומה": "the Red Nebula", "כוכב הקרח": "the Ice Planet", "היער הרעיל": "the Toxic Forest", "גלקסיית הזהב": "the Golden Galaxy", "לייזר בלבד 🔆": "Laser only 🔆", "אין יריות רגילות, רק לייזר כל הזמן!": "No normal shots, just a laser all the time!", "אסטרואידים ענקיים 🪨": "Giant asteroids 🪨", "כל האסטרואידים ענקיים": "All the asteroids are huge", "הכול מהיר ⏩": "Everything fast ⏩", "כל המשחק זז הרבה יותר מהר": "The whole game moves much faster", "לב אחד ❤️": "One heart ❤️", "רק לב אחד. בלי טעויות!": "Only one heart. No mistakes!", "נחיל אויבים 👾": "Enemy swarm 👾", "המון חלליות אויב מההתחלה": "Lots of enemy ships from the start", "חללית זעירה 🐜": "Tiny ship 🐜", "החללית שלך קטנטנה וקשה לפגוע בה": "Your ship is tiny and hard to hit", "פוצץ 25 חלליות אויב": "Destroy 25 enemy ships", "פוצץ 40 אסטרואידים": "Destroy 40 asteroids", "נצח בוס": "Defeat a boss", "נצח בוס בלי להיפגע": "Defeat a boss without getting hit", "אסוף 10 כוכבים": "Collect 10 stars", "הגע לשלב 6 במשחק אחד": "Reach stage 6 in one game", "שחק 3 משחקים": "Play 3 games", "הגע לקומבו x3": "Reach a x3 combo", "פוצץ 5 דברים בפצצה אחת": "Destroy 5 things with one bomb", "שרוד גשם מטאורים בלי להיפגע": "Survive a meteor shower without getting hit", "ברח מחור שחור בלי להיפגע": "Escape a black hole without getting hit", "השתמש ביכולת המיוחדת 5 פעמים": "Use your special ability 5 times", "פוצץ 5 מוקשים": "Destroy 5 mines", "הבוס הראשון": "First Boss", "נצח בוס בפעם הראשונה": "Defeat a boss for the first time", "צייד בוסים": "Boss Hunter", "נצח 10 בוסים": "Defeat 10 bosses", "לוחם": "Warrior", "פוצץ 100 חלליות אויב": "Destroy 100 enemy ships", "אגדה": "Legend", "פוצץ 1000 חלליות אויב": "Destroy 1000 enemy ships", "שובר סלעים": "Rock Breaker", "פוצץ 500 אסטרואידים": "Destroy 500 asteroids", "אספן כוכבים": "Star Collector", "אסוף 100 כוכבים": "Collect 100 stars", "שלב 10": "Stage 10", "הגע לשלב 10 במשחק אחד": "Reach stage 10 in one game", "שלב 20": "Stage 20", "הגע לשלב 20 במשחק אחד": "Reach stage 20 in one game", "מלך הקומבו": "Combo King", "בלי שריטה": "Not a Scratch", "בום ענק": "Mega Boom", "שורד מטאורים": "Meteor Survivor", "שרוד גשם מטאורים בלי פגיעה": "Survive a meteor shower without a hit", "בורח מהחור השחור": "Black Hole Escaper", "ברח מחור שחור בלי פגיעה": "Escape a black hole without a hit", "מלך הבוסים": "Boss King", "נצח 3 בוסים במצב בוסים": "Defeat 3 bosses in Boss Rush", "אלוף האתגר": "Challenge Champion", "הגע לשלב 5 באתגר היומי": "Reach stage 5 in the daily challenge", "צוות": "Team", "שחק במצב שני שחקנים": "Play in two-player mode", "צייד אוצרות": "Treasure Hunter", "מצא ארגז אוצר": "Find a treasure chest", "קונה בחלל": "Space Shopper", "קנה משהו בתחנת החלל": "Buy something at the space station", "צי שלם": "Full Fleet", "קנה את כל החלליות": "Buy all the ships", "מפקד הגלקסיה": "Galaxy Commander", "הגע לרמה 8": "Reach rank 8", "טירון": "Rookie", "טייס": "Pilot", "טייס בכיר": "Senior Pilot", "סרן": "Captain", "רב-סרן": "Major", "סגן-אלוף": "Lt. Colonel", "אלוף": "General", "ספינת האם 👾": "Mothership 👾", "התמנון 🐙": "The Octopus 🐙", "המתפצל ✂️": "The Splitter ✂️", "הרוח 👻": "The Phantom 👻", "דרקון החלל 🐉": "Space Dragon 🐉", "סרטן הקריסטל 🦀": "Crystal Crab 🦀", "העין הענקית 👁️": "The Giant Eye 👁️", "מלך האסטרואידים 👑": "Asteroid King 👑", "מיני-בוס 🤖": "Mini-boss 🤖", "לב נוסף": "Extra heart", "פצצת על": "Mega bomb", "מגן ל־10 שניות": "Shield for 10 seconds", "טילים ל־8 שניות": "Missiles for 8 seconds", "טעינת יכולת מיוחדת": "Recharge special ability"};
-Object.assign(EN, {'השומר המלכותי 🛡️':'The Royal Guard 🛡️', 'החללית שלי 🛠️':'My Ship 🛠️', 'חללית שבנית בעצמך! 2 יריות + לב נוסף':'A ship you built yourself! 2 shots + extra heart', 'ספינת הענק 🛸':'The Giant Ship 🛸', 'מלך החושך 🌑':'King of Darkness 🌑'});
+Object.assign(EN, {'כריש הרעם 🦈':'Thunder Shark 🦈', 'השומר המלכותי 🛡️':'The Royal Guard 🛡️', 'החללית שלי 🛠️':'My Ship 🛠️', 'חללית שבנית בעצמך! 2 יריות + לב נוסף':'A ship you built yourself! 2 shots + extra heart', 'ספינת הענק 🛸':'The Giant Ship 🛸', 'מלך החושך 🌑':'King of Darkness 🌑'});
 const tr = x => (save.lang==='en' && EN[x]) || x;
 const L = (he, en) => save.lang==='en' ? en : he;
 const st = k => save.stats[k] || 0;
@@ -657,8 +657,8 @@ const KING = 999999999, KING_KEY = SAVE_KEY + '_king', KING_REC = SAVE_KEY + '_k
 const countsLv = () => !kingRun && !['train','wboss','race','custom'].includes(mode);
 const fmtC = n => save.king ? '∞' : n;
 var kingLeaving = false;
-// kingRun: the secret game being played now ({type:'time'|'boss'|'castle'}), or null in a normal game
-let kingRun = null, kingNext = null, kingBoss = null, castle = null, chickenT = 0, kingPath = [];
+// kingRun: the secret game being played now ({type:'time'|'boss'|'castle'|'try'}), or null in a normal game
+let kingRun = null, kingNext = null, kingBoss = null, castle = null, trial = null, chickenT = 0, kingPath = [];
  let nameAtFocus = save.name;
 $('name').addEventListener('focus', ()=>{ nameAtFocus = save.name; });
 function kingMode(){
@@ -910,7 +910,7 @@ const TRACKS = [
 ];
 const TRACK = Object.fromEntries(TRACKS.map(t=>[t.id,t]));
 const WORLD_TRACKS = ['cosmic','hopper','nebula','ice','toxic','golden','showdown'];
-const BOSS_TRACKS = {guard:'showdown', mother:'boss', octo:'phantom', splitter:'titan', phantom:'phantom', dragon:'dragon', crab:'titan', eye:'showdown', king:'showdown', mini:'boss', giant:'titan', void:'showdown', mirror:'phantom', volcano:'dragon', robo:'titan'};
+const BOSS_TRACKS = {shark:'showdown', guard:'showdown', mother:'boss', octo:'phantom', splitter:'titan', phantom:'phantom', dragon:'dragon', crab:'titan', eye:'showdown', king:'showdown', mini:'boss', giant:'titan', void:'showdown', mirror:'phantom', volcano:'dragon', robo:'titan'};
 let nextNote = 0, step = 0, curTrack = null, previewTrack = null, musicHold = 0;
 let noiseBuf = null;
 function noise(time, dur, vol, hp){
@@ -1421,7 +1421,7 @@ function reset(){
 }
 function updHud(){
   $('score').textContent = (mode==='duo' ? '👥' : playerName()) + ' ⭐ ' + score;
-  $('level').style.pointerEvents = save.king ? 'auto' : ''; $('level').textContent = castleOn() ? '🏰' : mode==='tower' ? L('קומה ','Floor ') + floor : mode==='wboss' ? '⏱️ ' + Math.ceil(wbT) : mode==='bossrush' ? L('בוס ','Boss ') + Math.max(1,bossCount) : mode==='survival' ? L('גל ','Wave ') + Math.max(1,wave) : mode==='story' ? L('פרק ','Chapter ') + (storyCh+1) : mode==='race' ? '⏱️ ' + Math.ceil(raceLeft) : L('שלב ','Stage ') + level;
+  $('level').style.pointerEvents = save.king ? 'auto' : ''; $('level').textContent = castleOn() ? '🏰' : tryOn() ? BOSS_EMOJI(kingRun.kind) : mode==='tower' ? L('קומה ','Floor ') + floor : mode==='wboss' ? '⏱️ ' + Math.ceil(wbT) : mode==='bossrush' ? L('בוס ','Boss ') + Math.max(1,bossCount) : mode==='survival' ? L('גל ','Wave ') + Math.max(1,wave) : mode==='story' ? L('פרק ','Chapter ') + (storyCh+1) : mode==='race' ? '⏱️ ' + Math.ceil(raceLeft) : L('שלב ','Stage ') + level;
   $('lives').textContent = lives <= 0 ? '💀' : lives <= 5 ? '❤️'.repeat(lives) : '❤️×' + lives;
 }
 function updBombBtn(){ $('bombCount').textContent = bombs; $('bombBtn').classList.toggle('empty', bombs<=0); }
@@ -1615,6 +1615,7 @@ const BOSSES = {
   mirror:  {name:'בוס המראה 🪞', key:null,       c2:'#e8f4ff', r:46, scale:1,    bc:'#ffffff'},
   volcano: {name:'הר הגעש 🌋',   key:null,       c2:'#ff5020', r:62, scale:1,    bc:'#ff7a1a'},
   guard:   {name:'השומר המלכותי 🛡️', key:null,   c2:'#ffd84a', r:58, scale:1,    bc:'#ffd84a'},
+  shark:   {name:'כריש הרעם 🦈', key:null,       c2:'#4ac8ff', r:60, scale:1,    bc:'#7adcff', hi:['מישהו הזמין סערה?!','Did someone order a storm?!'], bye:['נגמרה לי הסוללה...','My battery ran out...']},
   void:    {name:'מלך החושך 🌑',  key:null,      c2:'#a040ff', r:60, scale:1,    bc:'#c070ff'},
   mini:    {name:'מיני-בוס 🤖',  key:'tank',     c2:'#3a9bff', r:40, scale:1.6,  bc:'#6ab8ff'},
 };
@@ -1629,6 +1630,7 @@ function spawnBoss(forced, story, add){
   if(story) hp = (kind==='mini' ? 80 : 120 + level*14) * (1 + storyCh*.15);
   if(kind==='void') hp *= 2;
   if(kind==='guard') hp *= 2.5;
+  if(tryOn()) hp *= 3;   // the King is very strong: enough time to see every attack
   const B = BOSSES[kind]; hp = Math.round(hp * DF().hp);
   const e = {type:'boss', kind, isBoss:true, gen:0, x:W/2, y:-90, ty:130, vy:70, vx:90, r:B.r, hp, max:hp, fire:2, t:0, flash:0, phase:0,
              key:B.key, c2:B.c2, bc:B.bc, scale:B.scale, pts: kind==='splitter'?40 : kind==='mini'?40 : 100, alpha:1, spin:0, tp:3.5};
@@ -1643,11 +1645,11 @@ function spawnBoss(forced, story, add){
   } else enemies.push(e);
   if(kind==='robo' && !add){ e.joined = 0; [[-.1,-.1],[1.1,-.1],[-.1,.45],[1.1,.45]].forEach(([fx,fy])=>enemies.push({type:'robopart', r:18, hp:Math.round(hp*.1), max:Math.round(hp*.1), pts:10, x:W*fx, y:H*fy, owner:e, t:0, flash:0, fire:99, alpha:1})); showMsg(L('🤖 חלקי רובוט בדרך! פוצץ אותם לפני שהם מתחברים','🤖 Robot parts incoming! Destroy them before they join')); }
   if(kind!=='mini' && !add && mode!=='wboss') narr('בוס מגיע!','Boss incoming!');
-  const nm = tr(B.name) + (kind!=='mini' && kind!=='guard' && !add ? ' #' + bossCount : '');
+  const nm = tr(B.name) + (kind!=='mini' && kind!=='guard' && !tryOn() && !add ? ' #' + bossCount : '');
   if(add){ bossMax += thisMax; bossPool += thisMax; bossName = bossName + ' + ' + tr(B.name); }
   else { bossMax = thisMax; bossPool = thisMax; bossName = nm; }
   bossActive = true; if(!add) bossHits = 0;
-  showMsg('⚠️ ' + tr(B.name) + ' ⚠️'); setTimeout(()=>{ if(running && !e.dead) say(e.x, Math.max(60, e.y+60), pick(BOSS_HI), true); }, 1600);
+  showMsg('⚠️ ' + tr(B.name) + ' ⚠️'); setTimeout(()=>{ if(running && !e.dead) say(e.x, Math.max(60, e.y+60), B.hi || pick(BOSS_HI), true); }, 1600);
   showMsg('❤️ ' + hp + L(' חיים',' HP'));
   beep(110,.6,'sawtooth',.08,-40); setTimeout(()=>beep(110,.6,'sawtooth',.08,-40),350);
 }
@@ -1712,7 +1714,7 @@ function damageEnemy(e, dmg){
   if(e.sh>0){ e.sh -= dmg; e.flash=.05; if(e.sh<=0){ burst(e.x,e.y,'#5ecbff',24,220); beep(800,.2,'square',.05,-600); } return; }
   if(e.isBoss) bossPool -= Math.min(dmg, Math.max(0,e.hp));
   e.hp -= dmg; e.flash = .06;
-  if(e.isBoss && !e.p2 && e.gen===0 && e.kind!=='mini' && e.hp>0 && e.hp < e.max/2){ e.p2 = true; e.fire = Math.min(e.fire, .6); flashT = .5; shake = Math.max(shake, 18); showMsg(L('⚠️ הבוס התעצבן! שלב 2!','⚠️ The boss is angry! Phase 2!')); say(e.x, e.y-40, ['עכשיו אני רציני!!','Now I\'m serious!!'], true); beep(70,1,'sawtooth',.1,40); }
+  if(e.isBoss && !e.p2 && e.gen===0 && e.kind!=='mini' && e.hp>0 && e.hp < e.max/2){ e.p2 = true; e.fire = Math.min(e.fire, .6); flashT = .5; shake = Math.max(shake, 18); showMsg(L('⚠️ הבוס התעצבן! שלב 2!','⚠️ The boss is angry! Phase 2!')); say(e.x, e.y-40, ['עכשיו אני רציני!!','Now I\'m serious!!'], true); beep(70,1,'sawtooth',.1,40); if(e.kind==='shark') sharkHelpers(e); }
   if(e.hp<=0) killEnemy(e);
 }
 function killEnemy(e, quiet){
@@ -1740,8 +1742,8 @@ function killEnemy(e, quiet){
   }
 }
 function bossDefeated(e){
-  say(e.x, e.y, pick(BOSS_BYE), true);
-  bossActive = false; ebullets = []; bossLasers = []; if(castle && e.kind==='guard') castle.killed = true;
+  say(e.x, e.y, BOSSES[e.kind].bye || pick(BOSS_BYE), true);
+  bossActive = false; ebullets = []; bossLasers = []; if(castle && e.kind==='guard') castle.killed = true; if(trial) trial.killed = true;
   slowT = 1.6; victoryFanfare(); danceT = 1.3;
   if(e.kind!=='mini'){ if(lives===1) awardSecret('lastheart'); if(event && event.type==='flip') awardSecret('flipboss'); if(save.silly) awardSecret('sillyboss'); }
   if(mode==='tower' && floorGoal && floorGoal.type==='boss') floorNext = 2.5;
@@ -2039,6 +2041,7 @@ const BOSS_ATTACKS = {
   robo:     ['aimed3','laser','fan','rain','laser'],
   mirror:   ['copy','aimed3','copy','laser','copy'],
   volcano:  ['lava','rain','lava','orb','fan','lava'],
+  shark:    ['orb','thunder','teeth','bite'],
   guard:    ['fan','aimed3','ring','laser','wave','rain'],
   void:     ['spiral','laser','orb','homing','ring','stare','breath','rain','wave'],
 };
@@ -2159,6 +2162,7 @@ function updateEnemy(e, dt){
     e.y += (e.t>22 ? 160 : 55)*dt; e.x = Math.max(30, Math.min(W-30, e.x + Math.cos(e.t*1.6 + e.ph)*170*dt));
     e.trail.unshift({x:e.x, y:e.y}); if(e.trail.length>100) e.trail.pop();
   }
+  else if(e.dive){ updateDive(e, dt); return; }
   else if(e.kind==='mirror'){
     if(e.y < e.ty && !e.arrived){ e.y += e.vy*dt; if(e.y>=e.ty) e.arrived = true; }
     else { const tx = W - P1().x; e.x += (tx-e.x)*Math.min(1,dt*2.5); e.y = e.ty + Math.sin(e.t*2)*15; }
@@ -2577,7 +2581,8 @@ function update(dt){
     }
     if(raceLeft<=0){ addScore(50); runNotes.push(L('🏁 סיימת את המירוץ! +50','🏁 You finished the race! +50')); stat('raceDone'); gameOver(); return; }
   }
-  const scripted = mode==='custom' || mode==='wboss' || castleOn();
+  const scripted = mode==='custom' || mode==='wboss' || castleOn() || tryOn();
+  if(tryOn()){ updateTry(dt); if(!running) return; }
   if(castleOn()){ updateCastle(dt); if(!running) return; }
   if(mode==='tower') updateTower(dt);
   if(mode==='wboss'){ updateWBoss(dt); if(!running) return; }
@@ -2690,6 +2695,7 @@ function update(dt){
     b.t = (b.t||0) + dt;
     if(b.kind==='homing' && b.t<1.7){ const tp=nearestPlayer(b.x,b.y); const want=Math.atan2(tp.y-b.y,tp.x-b.x); let cur=Math.atan2(b.vy,b.vx); const df=((want-cur+Math.PI*3)%TAU)-Math.PI; cur+=Math.max(-2.6*dt,Math.min(2.6*dt,df)); b.vx=Math.cos(cur)*175; b.vy=Math.sin(cur)*175; }
     if(b.kind==='lava'){ if(!b.roll){ b.vy += 420*dt; if(b.y > H-26 && b.vy>0){ b.y = H-26; b.roll = true; b.vy = 0; b.vx = (b.vx>=0?1:-1)*rnd(170,240); } } if(Math.random()<.4) parts.push({x:b.x, y:b.y, vx:rnd(-30,30), vy:rnd(-60,-20), life:.4, max:.4, c:Math.random()<.5?'#ff7a1a':'#ffd84a', r:rnd(2,4)}); }
+    if(b.kind==='tooth'){ b.vy -= 250*dt; if(b.vy<0 && b.owner && !b.owner.dead){ b.vx += Math.sign(b.owner.x-b.x)*160*dt; if(b.y < b.owner.y+25) b.dead = true; } }
     if(b.kind==='wave'){ b.bx += b.vx*dt; b.y += b.vy*dt; b.x = b.bx + Math.sin(b.t*7 + b.ph)*32; }
     else { b.x+=b.vx*dt; b.y+=b.vy*dt; }
     if(b.kind==='bounce' && b.bounces>0 && (b.x<8 || b.x>W-8)){ b.vx*=-1; b.bounces--; b.x=Math.max(8,Math.min(W-8,b.x)); }
@@ -2905,9 +2911,11 @@ function draw(t, dt){
     }
     if(castle) drawCastle(ctx, t);
     if(enemies.some(e=>e.kind==='giant')) drawGiantHull(ctx, t);
+    for(const e of enemies) if(e.dive && e.dive.t<.75){ ctx.fillStyle = `rgba(255,40,60,${Math.floor(t*12)%2 ? .22 : .1})`; ctx.fillRect(e.x-e.r, e.y, e.r*2, H-e.y); }
     for(const e of enemies){
       ctx.save(); ctx.translate(e.x,e.y); ctx.globalAlpha = e.alpha ?? 1;
       if(chickenT>0) drawChicken(ctx, e, t);
+      else if(e.shark){ ctx.rotate((e.ang||0) - Math.PI/2); if(e.flash>0) ctx.globalAlpha = .5; ctx.drawImage(sharkPic(true), -42, -45, 84, 84); }
       else if(e.kind==='dragon'){ ctx.restore(); ctx.save(); ctx.globalAlpha=1; drawDragon(ctx, e, t); }
       else if(BOSS_DRAW[e.kind]) BOSS_DRAW[e.kind](ctx, e, t);
       else if(e.type==='mine') drawMine(ctx, e, t);
@@ -2989,6 +2997,8 @@ function draw(t, dt){
     ctx.shadowBlur=14;
     for(const b of bullets){
       if(b.charge){ const R = 18 + Math.sin(t*20)*3, g2 = ctx.createRadialGradient(b.x,b.y,2,b.x,b.y,R*1.6); g2.addColorStop(0,'#fff'); g2.addColorStop(.4,'#9ff7ff'); g2.addColorStop(1,'rgba(30,140,255,0)'); ctx.fillStyle=g2; ctx.beginPath(); ctx.arc(b.x,b.y,R*1.6,0,TAU); ctx.fill(); continue; }
+      if(b.tooth){ drawTooth(ctx, b, t); continue; }
+      if(b.bite){ ctx.globalAlpha = .75; ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(Math.PI); ctx.drawImage(sharkPic(false), -85, -91, 170, 170); ctx.restore(); ctx.globalAlpha = 1; continue; }
       if(b.em){ ctx.fillStyle='#fff'; ctx.font = Math.round(b.r*2)+'px serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(b.em, b.x, b.y); ctx.textBaseline='alphabetic'; continue; }
       if(b.bossShot){ ctx.shadowColor=b.c; ctx.fillStyle=b.c; ctx.beginPath(); ctx.arc(b.x,b.y,b.r||6,0,TAU); ctx.fill(); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(b.x,b.y,3,0,TAU); ctx.fill(); continue; }
       if(b.l5){ ctx.save(); ctx.translate(b.x,b.y); ctx.scale(1.5,1.5); ctx.translate(-b.x,-b.y); ctx.beginPath(); ctx.arc(b.x,b.y,7,0,TAU); ctx.fillStyle='rgba(255,216,74,.25)'; ctx.fill(); }
@@ -3009,6 +3019,7 @@ function draw(t, dt){
     for(const z of zaps){ if(z.ring){ ctx.beginPath(); ctx.arc(z.x,z.y,75*(1-z.t/.3)+10,0,TAU); ctx.strokeStyle=`rgba(199,125,255,${z.t/.3})`; ctx.lineWidth=6; ctx.stroke(); } else lightning(ctx, z); }
     // enemy bullets
     for(const b of ebullets){
+      if(b.kind==='tooth'){ drawTooth(ctx, b, t); continue; }
       const R = b.kind==='orb' ? b.r*(1+Math.sin(b.t*20)*.12) : (b.r||6);
       ctx.shadowColor=b.c; ctx.shadowBlur = b.kind ? 20 : 14;
       ctx.beginPath(); ctx.arc(b.x,b.y,R,0,TAU); ctx.fillStyle=b.c; ctx.fill();
@@ -3023,6 +3034,7 @@ function draw(t, dt){
         ctx.font='800 22px serif'; ctx.textAlign='center'; ctx.fillStyle='#ff3050'; ctx.fillText('⚠️', L.x, Math.min(H-120, P1().y-60));
         ctx.globalAlpha = 1;
       } else {
+        if(L.zap){ drawZap(ctx, L.x, L.y, H, true); continue; }
         const w = 20 + Math.sin(L.t*50)*3, lg = ctx.createLinearGradient(L.x-w,0,L.x+w,0);
         lg.addColorStop(0,'rgba(255,48,80,0)'); lg.addColorStop(.3,'rgba(255,48,80,.7)'); lg.addColorStop(.5,'#fff'); lg.addColorStop(.7,'rgba(255,48,80,.7)'); lg.addColorStop(1,'rgba(255,48,80,0)');
         ctx.fillStyle=lg; ctx.shadowColor='#ff3050'; ctx.shadowBlur=30; ctx.fillRect(L.x-w, L.y, w*2, H-L.y); ctx.shadowBlur=0;
@@ -3296,6 +3308,7 @@ function renderModes(){
   items.push({m:'defend', icon:'🌍', name:L('הגנה על הכוכב','Defend the planet'), desc:L('אל תיתן לאף אויב או סלע להגיע לכוכב למטה. יש לו 10 לבבות','Don\'t let any enemy or rock reach the planet below. It has 10 hearts')});
   items.push({m:'custom', icon:'🎨', name:L('השלב שלי','My level'), desc:L('בנה שלב בעצמך ושחק בו! (פחות מטבעות)','Build your own level and play it! (fewer coins)')});
   items.push({m:'dodge', icon:'🌠', name:L('רק להתחמק','Just dodge'), desc:L('בלי יריות! מתחמקים מאסטרואידים ואוספים כוכבים','No shooting! Dodge asteroids and collect stars')});
+  if(save.king) items.unshift({icon:'🦈', name:L('ניסיון: כריש הרעם','Test: Thunder Shark'), desc:L('בוס חדש שרק המלך יכול לנסות! עוד לא נמצא במשחק הרגיל','A new boss that only the King can try! Not in the normal game yet'), go:()=>kingStart({type:'try', kind:'shark'}, 'normal')});
   // difficulty picker
   const dRow = document.createElement('div'); dRow.className='tabs';
   for(const k in DIFFS){ const d = DIFFS[k], b = document.createElement('button'); b.className='tab' + (save.diff===k?' on':''); b.textContent = d.icon + ' ' + L(d.he, d.en); b.onclick = ()=>{ save.diff=k; persist(); beep(660,.08,'sine',.05); renderModes(); }; dRow.append(b); }
@@ -3305,7 +3318,7 @@ function renderModes(){
     const c = card(); c.classList.add('click');
     const ic = document.createElement('div'); ic.className='icon'; ic.textContent = it.icon;
     const [info, sm] = infoBox(it.name, it.desc); sm.style.whiteSpace='pre-line';
-    c.append(ic, info); c.onclick = ()=> it.m==='story' ? openStory() : it.m==='custom' ? openBuilder() : it.m==='galaxy' ? (renderGalaxy(), show('galaxyScr')) : (it.m==='wboss' && save.wboss.won) ? beep(150,.2,'square',.05) : start(it.m); list.append(c);
+    c.append(ic, info); c.onclick = ()=> it.go ? it.go() : it.m==='story' ? openStory() : it.m==='custom' ? openBuilder() : it.m==='galaxy' ? (renderGalaxy(), show('galaxyScr')) : (it.m==='wboss' && save.wboss.won) ? beep(150,.2,'square',.05) : start(it.m); list.append(c);
   }
 }
 function openStory(){
@@ -3709,8 +3722,8 @@ function renderQuests(){
   } else if(qtab==='album'){
     const got = ALBUM.filter(a=>save.album[a.k]).length;
     const n = document.createElement('div'); n.className='note'; n.textContent = L('פוצצת ' + got + ' מתוך ' + ALBUM.length + ' סוגי אויבים','You destroyed ' + got + ' of ' + ALBUM.length + ' enemy types'); list.append(n);
-    ALBUM.forEach(a=>{
-      const has = !!save.album[a.k];
+    ALBUM.concat(save.king ? [{k:'boss:shark', boss:'shark', test:true}] : []).forEach(a=>{
+      const has = a.test || !!save.album[a.k];
       const c = card(); if(!has) c.classList.add('locked'); if(a.boss) c.dataset.boss = a.boss;
       let pic;
       if(a.key){ pic = document.createElement('canvas'); pic.width=64*DPR; pic.height=64*DPR; const g = pic.getContext('2d'); g.scale(DPR,DPR); g.translate(32,32); g.rotate(Math.PI); if(!has) g.filter='brightness(0)'; drawShip(g, a.key, a.c, true, 0, false, .78); }
@@ -3968,10 +3981,11 @@ function kingTaps(n, fn){ let c = 0, last = 0; return ()=>{ const now = performa
 
 // runs from reset(), at the start of every game
 function kingReset(){
-  chickenT = 0; kingPath = []; kingBoss = null; castle = null;
+  chickenT = 0; kingPath = []; kingBoss = null; castle = null; trial = null;
   if(!kingRun) return;
   if(kingRun.type==='time'){ worldIdx = Math.floor((level-1)/5) % WORLDS.length; bossCount = Math.floor((level-1)/5); miniCount = Math.floor((level+1)/5); msgQ.shift(); msgQ.unshift({text:L('🚀 מכונת הזמן: שלב ','🚀 Time machine: stage ') + level, t:2}); }
   if(kingRun.type==='boss') kingBoss = {type:'boss', kind:kingRun.kind, isBoss:true, gen:0, t:0, flash:0, fire:1, alpha:1, joined:4, cd:{}, seqs:[], beams:[], trail:[], segs:[], hp:1, max:1, bc:BOSSES[kingRun.kind].bc, x:W/2, y:H-130};
+  if(kingRun.type==='try'){ level = levelStart = 10; worldIdx = 2; trial = {phase:0, t:0, killed:false}; msgQ.shift(); }
   if(kingRun.type==='castle'){ worldIdx = 5; castle = {phase:0, t:0, spawn:1, y:-230, gate:0, killed:false}; }
 }
 
@@ -4124,8 +4138,8 @@ function drawChicken(g, e, t){
   $('questList').addEventListener('click', e=>{ const c = e.target.closest('[data-boss]'); if(!c || !save.king) return; const k = c.dataset.boss, now = performance.now();
     if(k===k0 && now-at < 450){ k0 = null; kingStart({type:'boss', kind:k}, 'reverse'); } else { k0 = k; at = now; } }); }
 // You choose the shots: the blue button is the regular shot, and every kind of attack has its own button (keys 1-9).
-const BOSS_BTN = {fan:['🔱','מניפה','Fan'], aimed3:['🎯','יריה מכוונת','Aimed shot'], aimed1:['🎯','יריה מכוונת','Aimed shot'], orb:['🔮','כדור מתפוצץ','Exploding orb'], laser:['🔆','לייזר','Laser'], rain:['🌧️','גשם יריות','Bullet rain'], spiral:['🌀','ספירלה','Spiral'], wave:['🌊','גלים','Waves'], homing:['🧲','יריות עוקבות','Homing shots'], bounce:['🏀','יריות קופצות','Bouncing shots'], ring:['⭕','טבעת','Ring'], breath:['🔥','נשיפת אש','Fire breath'], claws:['🦀','לייזר צבתות','Claw lasers'], stare:['👁️','מבט לייזר','Laser stare'], rocks:['🪨','סלעים','Rocks'], copy:['🪞','יריות מראה','Mirror shots'], lava:['🌋','לבה','Lava']};
-const BOSS_BEAMS = {laser:[0], claws:[-60,60], stare:[-70,0,70]};
+const BOSS_BTN = {fan:['🔱','מניפה','Fan'], aimed3:['🎯','יריה מכוונת','Aimed shot'], aimed1:['🎯','יריה מכוונת','Aimed shot'], orb:['🔮','כדור מתפוצץ','Exploding orb'], laser:['🔆','לייזר','Laser'], rain:['🌧️','גשם יריות','Bullet rain'], spiral:['🌀','ספירלה','Spiral'], wave:['🌊','גלים','Waves'], homing:['🧲','יריות עוקבות','Homing shots'], bounce:['🏀','יריות קופצות','Bouncing shots'], ring:['⭕','טבעת','Ring'], breath:['🔥','נשיפת אש','Fire breath'], claws:['🦀','לייזר צבתות','Claw lasers'], stare:['👁️','מבט לייזר','Laser stare'], rocks:['🪨','סלעים','Rocks'], copy:['🪞','יריות מראה','Mirror shots'], lava:['🌋','לבה','Lava'], thunder:['⚡','ברקים','Lightning'], teeth:['🦷','שיניים עפות','Flying teeth'], bite:['🦈','נגיסה','Bite']};
+const BOSS_BEAMS = {laser:[0], claws:[-60,60], stare:[-70,0,70], thunder:[-60,0,60]};
 const bossAtks = () => [...new Set(BOSS_ATTACKS[kingRun.kind])];
 let bossHeld = {}, bossBtnEls = {};
 function showBossBtns(on){
@@ -4155,7 +4169,8 @@ function updateKingBoss(dt, dmg){
     bossAtks().forEach((k,i)=>{
       const was = kb.cd[k]>0; kb.cd[k] = Math.max(0, (kb.cd[k]||0)-dt);
       if(!kb.cd[k] && (bossHeld[k] || keys[i+1])){
-        if(BOSS_BEAMS[k]){ for(const dx of BOSS_BEAMS[k]) kb.beams.push({dx, t:.7}); kb.cd[k] = 1.6; beep(300,.5,'sawtooth',.05,700); }
+        if(BOSS_BEAMS[k]){ for(const dx of BOSS_BEAMS[k]) kb.beams.push({dx, t:.7, zap:k==='thunder'}); kb.cd[k] = 1.6; beep(300,.5,'sawtooth',.05,700); }
+        else if(k==='bite'){ bullets.push({x:p.x, y:p.y-50, vx:0, vy:-620, r:44, bite:true, dmg:dmg*5, pierce:99, hits:new Set()}); kb.cd[k] = 1.8; beep(90,.5,'sawtooth',.08,260); }
         else { kb.seq = null; kb.cd[k] = ATTACKS[k](kb); if(kb.seq){ kb.cd[k] += kb.seq.left*kb.seq.every*.5; kb.seqs.push(kb.seq); kb.seq = null; } beep(220,.06,'square',.02,-100); }
       }
       if((kb.cd[k]>0)!==was && bossBtnEls[k]) bossBtnEls[k].classList.toggle('cd', kb.cd[k]>0);
@@ -4167,6 +4182,7 @@ function updateKingBoss(dt, dmg){
     if(b.kind==='homing') Object.assign(q, {w:'homing', t:0, bossShot:false});
     else if(b.kind==='orb') Object.assign(q, {w:'plasma', r:18, t:0, dmg:dmg*3, bossShot:false});
     else if(b.kind==='lava') Object.assign(q, {vx:b.vx*1.2, vy:-rnd(420,560), em:'🔥', r:14, dmg:dmg*2});
+    else if(b.kind==='tooth') Object.assign(q, {w:'boomerang', tooth:true, owner:p, pierce:99, hits:new Set(), rot:0, vx:b.vx*1.5, vy:-920, r:9, dmg:dmg*2, bossShot:false});
     else if(b.kind==='wave') Object.assign(q, {w:'wave', bx:b.x, t:0, ph:b.ph, vy:-420});
     else if(b.kind==='bounce') Object.assign(q, {r:7, bnc:3, dmg:dmg*2});
     bullets.push(q); }
@@ -4180,7 +4196,8 @@ function updateKingBoss(dt, dmg){
 }
 function drawBossBeams(g){
   const p = P1();
-  for(const m of kingBoss.beams){ const x = p.x+m.dx, w = 16*Math.min(1,m.t*6) + Math.random()*3, bot = p.y-20;
+  for(const m of kingBoss.beams){ const x = p.x+m.dx; if(m.zap){ drawZap(g, x, p.y-20, 0, true); continue; }
+    const w = 16*Math.min(1,m.t*6) + Math.random()*3, bot = p.y-20;
     g.fillStyle = kingBoss.bc; g.shadowColor = kingBoss.bc; g.shadowBlur = 26; g.globalAlpha = .6; g.fillRect(x-w,0,w*2,bot); g.globalAlpha = 1; g.fillStyle = '#fff'; g.fillRect(x-w*.4,0,w*.8,bot); g.shadowBlur = 0; }
 }
 function drawKingBoss(g, p, t){
@@ -4252,6 +4269,104 @@ function drawGuard(g, e, t){
   g.save(); g.translate(-46,18+Math.sin(t*3)*3); g.beginPath(); g.moveTo(-24,-28); g.lineTo(24,-28); g.quadraticCurveTo(24,18,0,34); g.quadraticCurveTo(-24,18,-24,-28); g.fillStyle = f ? '#fff' : '#3a1580'; g.fill(); g.strokeStyle = '#ffd84a'; g.lineWidth = 4; g.stroke(); g.font = '24px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('👑',0,-4); g.textBaseline = 'alphabetic'; g.restore();
 }
 BOSS_DRAW.guard = drawGuard;
+
+// --- the boss that is being tested: Thunder Shark ---
+// Thunder Shark, drawn around (0,0), about 130 wide. angry = phase 2
+function drawShark(g, t, angry){
+  const C = angry ? {a:'#ff8a9a',b:'#c81e4a',c:'#4a0420',glow:'#ff3050',arc:'#ffb0c0',eye:'#ffffff',belly:'#ffe3e3',belly2:'#d98a98'} : {a:'#9fe0ff',b:'#2f7fd0',c:'#0c2350',glow:'#4ac8ff',arc:'#e4faff',eye:'#ffe14a',belly:'#ffffff',belly2:'#a9c4de'};
+  const both = f => { for(const k of [-1,1]){ g.save(); g.scale(k,1); f(k); g.restore(); } };
+  const lin = (x0,y0,x1,y1,...s) => { const q = g.createLinearGradient(x0,y0,x1,y1); s.forEach((c,i)=>q.addColorStop(i/(s.length-1),c)); return q; };
+  let seed = Math.floor(t*14)+1; const rn = () => { seed = (seed*16807)%2147483647; return seed/2147483647; };
+  const bolt = (x0,y0,x1,y1,w,amp) => { const p=[[x0,y0]], n=7; for(let i=1;i<n;i++) p.push([x0+(x1-x0)*i/n+(rn()-.5)*amp, y0+(y1-y0)*i/n+(rn()-.5)*amp]); p.push([x1,y1]); g.lineJoin='round'; g.lineCap='round'; g.shadowColor=C.glow; g.shadowBlur=16; for(const [lw,c] of [[w*2.4,C.glow],[w,C.arc]]){ g.beginPath(); p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q)); g.lineWidth=lw; g.strokeStyle=c; g.stroke(); } g.shadowBlur=0; };
+  g.lineJoin='round';
+  // tail
+  g.save(); g.translate(0,-70); g.rotate(Math.sin(t*3)*.12);
+  g.beginPath(); g.moveTo(-16,20); g.quadraticCurveTo(-12,-14,-40,-48); g.quadraticCurveTo(-8,-40,0,-22); g.quadraticCurveTo(8,-40,40,-48); g.quadraticCurveTo(12,-14,16,20); g.closePath(); g.fillStyle=lin(0,-48,0,20,C.b,C.c); g.fill(); g.strokeStyle='#050d20'; g.lineWidth=2.5; g.stroke(); g.restore();
+  // rockets with flames
+  both(()=>{ const f = 26+rn()*12;
+    g.fillStyle=lin(0,-40,0,-40-f,'#fff','#ffd84a','#ff6a1a','rgba(255,60,0,0)'); g.beginPath(); g.moveTo(63,-38); g.quadraticCurveTo(72,-40-f*1.5,81,-38); g.fill();
+    g.fillStyle=lin(60,0,84,0,'#eef2f8','#8a94a8','#3a4256'); g.beginPath(); g.moveTo(61,-38); g.lineTo(83,-38); g.lineTo(86,10); g.quadraticCurveTo(72,34,58,10); g.closePath(); g.fill(); g.strokeStyle='#121826'; g.lineWidth=2.5; g.stroke();
+    g.fillStyle=angry?'#ffd84a':'#ff4060'; g.fillRect(59.500,-14,25.500,8); g.beginPath(); g.moveTo(58,10); g.quadraticCurveTo(72,34,86,10); g.fill(); });
+  // side fins
+  both(()=>{ g.beginPath(); g.moveTo(44,8); g.quadraticCurveTo(92,16,118,62); g.quadraticCurveTo(84,48,42,50); g.closePath(); g.fillStyle=lin(44,10,112,60,C.b,C.c); g.fill(); g.strokeStyle='#050d20'; g.lineWidth=2.5; g.stroke();
+    g.strokeStyle=C.glow; g.globalAlpha=.8; g.lineWidth=2; g.beginPath(); g.moveTo(58,24); g.quadraticCurveTo(84,30,100,48); g.moveTo(56,34); g.quadraticCurveTo(74,37,86,45); g.stroke(); g.globalAlpha=1; });
+  // back fin
+  g.beginPath(); g.moveTo(-20,-46); g.quadraticCurveTo(-10,-92,14,-112); g.quadraticCurveTo(8,-76,24,-46); g.closePath(); g.fillStyle=lin(0,-112,0,-46,C.a,C.b); g.fill(); g.strokeStyle='#050d20'; g.lineWidth=2.5; g.stroke();
+  // head
+  const head = () => { g.beginPath(); g.moveTo(0,-66); g.bezierCurveTo(38,-66,64,-34,64,2); g.bezierCurveTo(64,44,38,70,0,70); g.bezierCurveTo(-38,70,-64,44,-64,2); g.bezierCurveTo(-64,-34,-38,-66,0,-66); g.closePath(); };
+  head(); const hg=g.createRadialGradient(-20,-42,6,0,0,84); hg.addColorStop(0,C.a); hg.addColorStop(.45,C.b); hg.addColorStop(1,C.c); g.fillStyle=hg; g.shadowColor=C.glow; g.shadowBlur=26; g.fill(); g.shadowBlur=0;
+  g.save(); head(); g.clip();
+  g.beginPath(); g.moveTo(-70,24); g.quadraticCurveTo(-38,-2,0,-4); g.quadraticCurveTo(38,-2,70,24); g.lineTo(70,80); g.lineTo(-70,80); g.closePath(); g.fillStyle=lin(0,0,0,70,C.belly,C.belly2); g.fill();
+  both(()=>{ g.strokeStyle='rgba(5,13,32,.65)'; g.lineWidth=3; g.lineCap='round'; for(let i=0;i<3;i++){ g.beginPath(); g.moveTo(59-i*5.500,-6+i*1); g.quadraticCurveTo(54-i*5.500,4,56-i*5.500,15); g.stroke(); } });
+  g.restore(); head(); g.strokeStyle='#050d20'; g.lineWidth=3; g.stroke();
+  // mouth
+  const op = angry ? 1.12 : 1, mouth = () => { g.beginPath(); g.moveTo(-43,20); g.quadraticCurveTo(0,2,43,20); g.quadraticCurveTo(36,60*op,0,62*op); g.quadraticCurveTo(-36,60*op,-43,20); g.closePath(); };
+  mouth(); g.fillStyle='#16020c'; g.fill(); g.save(); mouth(); g.clip();
+  const pg=g.createRadialGradient(0,42,2,0,42,30+Math.sin(t*9)*3); pg.addColorStop(0,'#fff'); pg.addColorStop(.35,C.arc); pg.addColorStop(.7,C.glow); pg.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=pg; g.fillRect(-50,0,100,80);
+  g.restore();
+  const tooth=(x,y,w,h)=>{ g.beginPath(); g.moveTo(x-w,y); g.lineTo(x,y+h); g.lineTo(x+w,y); g.closePath(); g.fillStyle=lin(0,y,0,y+h,'#fff','#d5dfec'); g.fill(); g.strokeStyle='#3a4660'; g.lineWidth=1; g.stroke(); };
+  for(let i=-4;i<=4;i++){ const x=i*9; tooth(x, 11.500+x*x*.0046, 4.800, 15-Math.abs(i)*1.3); }
+  for(let i=-3;i<=3;i++){ const x=i*9; tooth(x, (61-x*x*.013)*op, 4.500, -12+Math.abs(i)*1.2); }
+  mouth(); g.strokeStyle='#050d20'; g.lineWidth=3; g.stroke();
+  // eyes
+  both(()=>{ g.beginPath(); g.moveTo(14,-14); g.quadraticCurveTo(32,-38,52,-30); g.quadraticCurveTo(48,-8,30,-7); g.quadraticCurveTo(20,-7,14,-14); g.closePath(); g.fillStyle='#050d20'; g.fill();
+    g.beginPath(); g.moveTo(19,-14.500); g.quadraticCurveTo(33,-31,48,-26); g.quadraticCurveTo(44,-11,30,-10.500); g.closePath(); g.fillStyle=C.eye; g.shadowColor=angry?'#ff3050':'#ffd84a'; g.shadowBlur=16; g.fill(); g.shadowBlur=0;
+    g.beginPath(); g.ellipse(34,-18.500,3,7,.35,0,TAU); g.fillStyle=angry?'#ff1030':'#1a0a00'; g.fill(); g.beginPath(); g.arc(31,-21,1.800,0,TAU); g.fillStyle='#fff'; g.fill();
+    g.beginPath(); g.moveTo(9,-17); g.lineTo(54,-38); g.lineWidth=7; g.lineCap='round'; g.strokeStyle='#050d20'; g.stroke();
+    g.beginPath(); g.ellipse(7,-3.500,2.600,1.700,.5,0,TAU); g.fillStyle='#050d20'; g.fill(); });
+  // lightning mark
+  g.beginPath(); g.moveTo(5,-60); g.lineTo(-10,-38); g.lineTo(-1,-38); g.lineTo(-6,-21); g.lineTo(11,-44); g.lineTo(2,-44); g.closePath(); g.fillStyle=lin(0,-60,0,-20,'#fffbd0','#ffc21a'); g.shadowColor='#ffd84a'; g.shadowBlur=14; g.fill(); g.shadowBlur=0; g.strokeStyle='#7a4a00'; g.lineWidth=1.500; g.stroke();
+  // horns that make the lightning
+  both(()=>{ g.strokeStyle='#121826'; g.lineWidth=8; g.lineCap='butt'; g.beginPath(); g.moveTo(36,-52); g.lineTo(50,-84); g.stroke(); g.strokeStyle='#ffb02e'; g.lineWidth=5; g.setLineDash([4,3]); g.stroke(); g.setLineDash([]);
+    const bg=g.createRadialGradient(48,-93,1,51,-90,11); bg.addColorStop(0,'#fff'); bg.addColorStop(.5,C.arc); bg.addColorStop(1,C.glow); g.beginPath(); g.arc(51,-90,9,0,TAU); g.fillStyle=bg; g.shadowColor=C.glow; g.shadowBlur=20; g.fill(); g.shadowBlur=0; });
+  bolt(-44,-90,44,-90,2,24);
+  if(angry){ bolt(-58,-86,-112,-40,1.600,22); bolt(58,-86,112,-40,1.600,22); bolt(-60,40,-100,96,1.600,20); bolt(60,40,100,96,1.600,20); }
+}
+const sharkPics = {};
+// a still picture, for the little sharks and the ghost bite (drawing the big one many times is slow)
+function sharkPic(angry){
+  if(!sharkPics[angry]){ const c = document.createElement('canvas'); c.width = c.height = 280; const g = c.getContext('2d'); g.translate(140,150); drawShark(g, 0, angry); sharkPics[angry] = c; }
+  return sharkPics[angry];
+}
+BOSS_DRAW.shark = (g, e, t) => {
+  if(e.dive && e.dive.t<.75) g.translate(rnd(-3,3), rnd(-3,3));
+  drawShark(g, t, !!e.p2);
+  if(e.flash>0){ g.globalAlpha = .45; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(0,2,64,68,0,0,TAU); g.fill(); g.globalAlpha = 1; }
+};
+Object.assign(ATTACKS, {
+  // lightning: three strikes, one of them where you are
+  thunder(e){ const p = nearestPlayer(e.x,e.y), side = Math.random()<.5 ? -1 : 1; [0, side*95, -side*95].forEach((dx,i)=>bossLasers.push({x:Math.max(20,Math.min(W-20,p.x+dx)), y:e.y+40, t:-i*.3, warn:.9, dur:.35, owner:e, zap:true})); if(e.p2) for(let i=0;i<12;i++){ const a = i*TAU/12+e.t; eShot(e.x, e.y, Math.cos(a)*190, Math.sin(a)*190, '#ff6070'); } beep(1500,.5,'sawtooth',.03,-900); return 2; },
+  // teeth that come back like a boomerang
+  teeth(e){ const v = Math.sqrt(2*250*Math.max(200, H*.86-e.y)); for(let i=-2;i<=2;i++) ebullets.push({x:e.x+i*9, y:e.y+40, vx:i*45, vy:v, c:'#ffffff', kind:'tooth', r:9, t:0, owner:e}); beep(500,.25,'square',.04,-200); return 2; },
+  // lights the rockets and dives at you
+  bite(e){ e.dive = {t:0, x:nearestPlayer(e.x,e.y).x}; beep(90,.7,'sawtooth',.08,260); return 2.6; },
+});
+function updateDive(e, dt){
+  const d = e.dive; d.t += dt;
+  if(d.t < .75){ if(d.t<.45) d.x = nearestPlayer(e.x,e.y).x; e.x += (Math.max(e.r,Math.min(W-e.r,d.x))-e.x)*Math.min(1,dt*9); }
+  else if(!d.up){ e.y += 760*dt; if(e.y >= H-105){ d.up = true; shake = Math.max(shake,14); beep(70,.4,'sawtooth',.1,-30); } }
+  else { e.y -= 300*dt; if(e.y <= e.ty){ e.y = e.ty; e.dive = null; } }
+}
+function sharkHelpers(e){
+  for(const k of [-1,0,1]){ const hp = (4+level*.5)*DF().hp; enemies.push({type:'kami', shark:true, key:'kami', c2:'#ff4060', r:18, hp, max:hp, pts:8, x:e.x+k*60, y:Math.max(55,e.y+50), vx:k*160, vy:60, ang:Math.PI/2, t:0, flash:0, fire:99, alpha:1}); }
+  showMsg(L('🦈 הכרישונים באו לעזור!','🦈 The little sharks came to help!'));
+}
+function drawTooth(g, b, t){ g.save(); g.translate(b.x,b.y); g.rotate(t*14); g.beginPath(); g.moveTo(-8,-7); g.lineTo(0,13); g.lineTo(8,-7); g.quadraticCurveTo(0,-11,-8,-7); g.fillStyle = '#fff'; g.shadowColor = '#4ac8ff'; g.shadowBlur = 10; g.fill(); g.shadowBlur = 0; g.strokeStyle = '#3a4660'; g.lineWidth = 1.5; g.stroke(); g.restore(); }
+function drawZap(g, x, y0, y1, big){
+  const p = [[x,y0]], n = 11; for(let i=1;i<n;i++) p.push([x+rnd(-15,15), y0+(y1-y0)*i/n]); p.push([x,y1]);
+  g.lineJoin = 'round'; g.shadowColor = '#4ac8ff'; g.shadowBlur = 24;
+  for(const [w,c] of [[big?20:9,'rgba(74,200,255,.55)'],[big?7:3,'#fff']]){ g.beginPath(); p.forEach((q,i)=>i ? g.lineTo(...q) : g.moveTo(...q)); g.lineWidth = w; g.strokeStyle = c; g.stroke(); }
+  g.shadowBlur = 0;
+}
+// A test fight against a boss that is not in the normal game yet. Only the King can play it.
+const tryOn = () => !!(kingRun && kingRun.type==='try');
+function updateTry(dt){
+  const c = trial; c.t += dt;
+  if(c.phase===0 && c.t>1.5){ c.phase = 1; c.killed = false; spawnBoss(kingRun.kind); }
+  else if(c.phase===1 && !bossActive){ if(c.killed){ c.phase = 2; c.t = 0; } else { c.phase = 0; c.t = 0; } }   // not killed: the rewind went back to before the boss came
+  else if(c.phase===2){ if(bossActive){ c.phase = 1; c.killed = false; } else if(c.t>4){ runNotes.unshift(L('🎉 ניצחת את ','🎉 You beat ') + tr(BOSSES[kingRun.kind].name) + '!'); gameOver(); } }
+}
+
 
 // ================= GIFT CODES =================
 // The King picks an amount and gets a code for friends. There is no server, so the amount is inside the code:
